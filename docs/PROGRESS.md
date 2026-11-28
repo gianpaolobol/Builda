@@ -121,3 +121,24 @@ Suite locale e revisione indipendente registrate nella ricevuta
 benchmarks/results/scaffaiolo-natural-v1.json. Nessuna modifica ai consumer
 Forgia #62/World Explorer #54, verificati ai rispettivi SHA noti. Build
 riservate al candidato consolidato.
+
+## Lotto validazione topologica
+
+Parent 65bbddb, PR #7. Aggiunto controllo degli anelli esterni semplici con
+segmenti ordinati per x, gestione di contatti, incroci e sovrapposizioni e
+predicati razionali esatti vicino a cancellazione numerica. Budget condiviso
+di 100.000 confronti per tile, con fallimento esplicito al superamento.
+Corretto l'ordine di validazione numerica prima dei calcoli di antimeridiano.
+
+44 test locali superati. Replica indipendente con oracolo esaustivo su 3.000
+anelli, 5.000 orientamenti e 7.000 aree, più controlli sui budget.
+Campione Scaffaiolo invariato nelle feature, 26 coordinate e 47 confronti.
+Gli output specificano topology_scope=each-exterior-ring. Relazioni OSM,
+buchi, topologia fra feature e coerenza idrografica rimangono aperti. Ricevuta
+in benchmarks/results/scaffaiolo-topology-v1.json. Nessuna nuova build.
+
+Prossime priorità: acquisire un campione boschivo reale con provenienza e
+completare relazioni/fori, poi verificare l'inserimento di acqua e terreno.
+Il benchmark storico Bologna resta diagnostico: guadagno 6,10%, gate 20%
+fallito. Occorrono feature indipendenti e un nuovo protocollo spaziale
+predefinito prima di qualsiasi nuova misura definitiva. V1 ancora aperta.

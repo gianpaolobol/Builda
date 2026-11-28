@@ -1,5 +1,6 @@
 from copy import deepcopy
 import unittest
+from unittest.mock import patch
 
 from builda.natural import natural_tile
 
@@ -60,6 +61,30 @@ class NaturalTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             natural_tile(source, "test")
 
+    def test_crossing_ring_is_rejected_by_importer(self):
+        source = snapshot()
+        source["elements"][0]["geometry"] = [
+            {"lon": x, "lat": y}
+            for x, y in ((10, 44), (13, 47), (10, 47), (12, 44), (10, 44))
+        ]
+        with self.assertRaisesRegex(ValueError, "crossing or touching"):
+            natural_tile(source, "test")
+
+    def test_topology_budget_is_shared_across_features(self):
+        source = snapshot()
+        source["elements"][0]["geometry"] = [
+            {"lon": x, "lat": y}
+            for x, y in ((10, 44), (11, 44), (11, 45), (10, 45), (10, 44))
+        ]
+        second = deepcopy(source["elements"][0])
+        second["id"] = 2
+        source["elements"].append(second)
+        with patch("builda.natural.MAX_TOPOLOGY_COMPARISONS", 9):
+            with self.assertRaisesRegex(ValueError, "budget"):
+                natural_tile(source, "test")
+        with patch("builda.natural.MAX_TOPOLOGY_COMPARISONS", 10):
+            self.assertEqual(natural_tile(source, "test")["topology_comparisons"], 10)
+
     def test_api_acquisition_is_distinct_from_database_timestamp(self):
         source = snapshot()
         source.pop("osm3s")
@@ -67,7 +92,8 @@ class NaturalTests(unittest.TestCase):
         tile = natural_tile(source, "test")
         self.assertIsNone(tile["data_timestamp"])
         self.assertEqual(tile["acquired_at"], source["acquired_at"])
-        self.assertFalse(tile["topology_verified"])
+        self.assertTrue(tile["topology_verified"])
+        self.assertEqual(tile["topology_scope"], "each-exterior-ring")
         source.pop("acquired_at")
         with self.assertRaises(ValueError):
             natural_tile(source, "test")

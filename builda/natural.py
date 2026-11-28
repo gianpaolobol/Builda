@@ -4,6 +4,7 @@ from datetime import datetime
 from hashlib import sha256
 import json
 
+from .geometry import MAX_TOPOLOGY_COMPARISONS, ring_orientation, validate_simple_ring
 from .world_explorer import MAX_POSITIONS, _polygons, _string
 
 MAX_ELEMENTS = 2048
@@ -43,6 +44,7 @@ def natural_tile(snapshot: object, tile_id: str) -> dict:
     skipped = []
     identifiers = set()
     positions = 0
+    topology_comparisons = 0
     for element in elements:
         if type(element) is not dict:
             raise ValueError("Invalid OSM element.")
@@ -80,18 +82,17 @@ def natural_tile(snapshot: object, tile_id: str) -> dict:
             if type(point) is not dict or not {"lon", "lat"} <= point.keys():
                 raise ValueError("Expected longitude and latitude in OSM geometry.")
             ring.append([point["lon"], point["lat"]])
-        if any(abs(left[0] - right[0]) > 180 for left, right in zip(ring, ring[1:])):
-            raise ValueError("Antimeridian rings require splitting before import.")
         if ring[0] != ring[-1]:
             skipped.append({"id": key, "reason": "open_way"})
             continue
         polygon, count = _polygons({"type": "Polygon", "coordinates": [ring]}, MAX_POSITIONS - positions)
-        origin_x, origin_y = ring[0]
-        signed_area = sum(
-            (left[0] - origin_x) * (right[1] - origin_y)
-            - (right[0] - origin_x) * (left[1] - origin_y)
-            for left, right in zip(ring, ring[1:])
+        ring = polygon["coordinates"][0]
+        if any(abs(left[0] - right[0]) > 180 for left, right in zip(ring, ring[1:])):
+            raise ValueError("Antimeridian rings require splitting before import.")
+        topology_comparisons += validate_simple_ring(
+            ring, MAX_TOPOLOGY_COMPARISONS - topology_comparisons
         )
+        signed_area = ring_orientation(ring)
         if signed_area == 0:
             raise ValueError("Natural polygon has zero signed area.")
         if signed_area < 0:
@@ -117,8 +118,9 @@ def natural_tile(snapshot: object, tile_id: str) -> dict:
     return {
         "type": "FeatureCollection", "schema": "builda.natural-tile.v1",
         "tile_id": tile_id, "features": features, "skipped": skipped,
-        "coverage": "closed-way-subset", "validation": "structure-and-signed-area",
-        "topology_verified": False,
+        "coverage": "closed-way-subset", "validation": "simple-planar-exterior-rings",
+        "topology_verified": True, "topology_scope": "each-exterior-ring",
+        "topology_comparisons": topology_comparisons,
         "data_timestamp": snapshot_date, "acquired_at": acquired_at,
         "attribution": "© OpenStreetMap contributors",
         "license": "ODbL-1.0", "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
