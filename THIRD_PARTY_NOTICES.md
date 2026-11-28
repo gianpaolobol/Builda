@@ -4,3 +4,12 @@ Nessun sorgente di terzi incorporato. L'engine non richiede pacchetti Python a
 runtime oltre alla libreria standard. La compilazione del pacchetto usa setuptools.
 Le azioni GitHub dichiarate nel workflow sono dipendenze CI. Dataset esterni,
 strumenti e paper citati sono soggetti ai rispettivi termini nel registro di ricerca.
+
+## Campione altimetrico appenninico
+
+benchmarks/data/corno-grid-v1.json contiene valori estratti con GDAL dal
+DTM 5x5 ultima edizione della Regione Emilia-Romagna, acquisito il 28 novembre
+2026. Attribuzione Regione Emilia-Romagna. Licenza CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/ . Dati riorganizzati dal GeoTIFF
+come griglia JSON. URL, hash e limiti in docs/TERRAIN.md e nella ricevuta
+benchmarks/results/corno-terrain-v1.json. Il codice di conversione è originale.

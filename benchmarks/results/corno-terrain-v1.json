@@ -1,0 +1,62 @@
+{
+  "raster_bytes": 66700,
+  "raster_sha256": "b3af353b6dbd14cbc82ff74b4dd2d4b1fd445df972a74f044ee6fc8a5522649f",
+  "grid_json_sha256": "0c3e613afb77c96623310bde492160a140c99fba5ab7e613f7c6043c051f4425",
+  "source_url": "https://servizigis.regione.emilia-romagna.it/wcs/dtm5x5?service=WCS&version=1.0.0&request=GetCoverage&coverage=DTM5X5_RDN32_RMD&CRS=EPSG%3A7791&BBOX=646320%2C4887520%2C646480%2C4887680&width=32&height=32&format=GeoTIFF",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "metadata_url": "https://geoportale.regione.emilia-romagna.it/servizi/servizi-ogc/wcs/service-2",
+  "credit": "Regione Emilia-Romagna, DTM 5x5 ultima edizione",
+  "dimensions": [
+    32,
+    32
+  ],
+  "bbox": [
+    646320,
+    4887520,
+    646480,
+    4887680
+  ],
+  "origin_cell_centre": [
+    646322.5,
+    4887677.5
+  ],
+  "cell_size": [
+    5,
+    5
+  ],
+  "horizontal_crs": "EPSG:7791",
+  "vertical_datum": "unspecified-in-source-metadata",
+  "min_m": 1595.71630859375,
+  "max_m": 1695.242919921875,
+  "acquired_at": "2026-11-28T17:40:23.976004+00:00",
+  "limitations": "Product has mixed source survey genealogy. Exact local survey year and vertical datum are not verified. No building/habitat/lake inference was made.",
+  "grid_file": "benchmarks/data/corno-grid-v1.json",
+  "grid_sha256": "d10d30d09fd434a3480b284d58f72cddaed184a84cead680a367b799f23ae5c8",
+  "vertices": 1024,
+  "triangles": 1922,
+  "source_elevation_preservation_mae_m": 0.0,
+  "slope_indexing": "row-major-grid",
+  "verification": {
+    "date": "2026-11-28",
+    "python": "3.12.14",
+    "os": "Linux",
+    "local_tests_passed": 23,
+    "independent_review": true,
+    "independent_gdal_xyz_max_error_m": 0.0,
+    "random_analytic_planes_verified": 100,
+    "maximum_grid_smoke": {
+      "rows": 257,
+      "columns": 257,
+      "vertices": 66049,
+      "triangles": 131072,
+      "elapsed_seconds": 0.223,
+      "process_peak_rss_kib": 48016
+    },
+    "remaining_checks": [
+      "vertical datum",
+      "local survey year",
+      "World Explorer renderer",
+      "Windows/macOS on final candidate"
+    ]
+  }
+}

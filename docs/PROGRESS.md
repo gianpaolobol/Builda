@@ -42,3 +42,19 @@ Recepita la regola del titolare sulle build finali. Workflow Builda ad avvio
 manuale. Questo lotto usa esclusivamente verifiche locali e conserva la
 mancanza di una nuova prova sui tre sistemi. Restano aperti dati indipendenti
 per nuove prove GIS e implementazioni dei livelli naturali e culturali.
+
+## Lotto terreno appenninico
+
+Parent pubblicato 105107f, PR #3. Aggiunti lettore di griglie metriche,
+mesh triangolare con provenienza e comando terrain della CLI. Primo campione
+reale presso Corno alle Scale, DTM regionale 5 m, 1024 quote e 1922 triangoli.
+Snapshot derivato CC BY 4.0 incluso con attribuzione e ricevuta. Conservazione
+delle quote esatta. Datum verticale e rilievo di origine locale da verificare.
+La prova dimostra il trasferimento raster-mesh e richiede ulteriori misure
+per valutare qualità territoriale e resa nel consumer.
+
+23 test locali superati. Revisione indipendente su geometrie, nodata, giunti,
+limiti e corrispondenza col GeoTIFF. I rami Forgia #62 e World Explorer #54
+sono invariati rispetto ai riferimenti 8781ae0 e f6eb03d verificati dal vivo.
+Nessuna nuova build. Nuove prove Windows/macOS e renderer globale aperte.
+Istruzioni e ricevuta in docs/TERRAIN.md.
