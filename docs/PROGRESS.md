@@ -58,3 +58,28 @@ limiti e corrispondenza col GeoTIFF. I rami Forgia #62 e World Explorer #54
 sono invariati rispetto ai riferimenti 8781ae0 e f6eb03d verificati dal vivo.
 Nessuna nuova build. Nuove prove Windows/macOS e renderer globale aperte.
 Istruzioni e ricevuta in docs/TERRAIN.md.
+
+## Lotto memoria incrementale e fonti naturali
+
+Parent 43793b5, PR #4. Aggiunto journal SQLite con tentativi persistiti prima
+della valutazione, stato conclusivo atomico e comandi CLI history/inspect.
+Gli esperimenti precedenti rimangono leggibili. Le ricevute includono
+l'hash dei sorgenti Python installati. Esperimenti interrotti ispezionabili,
+ripresa automatica di popolazione e RNG ancora aperta.
+
+27 test locali superati. Revisione indipendente con sei esecuzioni concorrenti,
+384 tentativi, controllo FK, migrazione reale dello schema e rollback di un
+errore forzato nella transazione finale. Sei confronti sul motore precedente
+concordano su programmi, metriche e accettazione. Il journal aggiunge I/O
+misurato dal revisore, circa 15% sul piccolo campione locale. Corretta la
+coerenza delle query di lettura tramite transazione esplicita.
+
+Conservate due interrogazioni reali CC BY 4.0 del DBTR regionale per bosco e
+acqua nell'area appenninica. Attributi, date e hash in docs/NATURAL_LAYERS.md.
+Le risposte WMS hanno geometria null. Poligoni, collegamento alla mesh e
+verifica dell'attualità territoriale restano aperti. Le fonti naturali non
+contengono osservazioni puntuali di fauna o funghi.
+
+Rami di integrazione Forgia #62 e World Explorer #54 verificati invariati ai
+riferimenti 8781ae0 e f6eb03d. Verifiche solo locali, build finali ancora nel
+gate previsto dal titolare.

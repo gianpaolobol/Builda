@@ -11,6 +11,7 @@ python -m builda predict champion.json 2.5 1.0
 python -m builda run terrain --seed 11 --budget 256 --database experiments.sqlite
 python -m benchmarks.compare --database benchmark.sqlite
 python -m builda terrain benchmarks/data/corno-grid-v1.json corno-mesh.json
+python -m builda history --database experiments.sqlite
 python -m builda serve
 ```
 
@@ -24,3 +25,5 @@ confronto include baseline, classificatore, regole, ricerca casuale ed evoluzion
 - [Licenza proprietaria](LICENSE) e [sicurezza](SECURITY.md)
 
 [Terreno appenninico e griglie altimetriche](docs/TERRAIN.md) con primo campione reale e provenienza.
+
+[Memoria incrementale](docs/EXPERIMENT_MEMORY.md) e [fonti per boschi e acque](docs/NATURAL_LAYERS.md).

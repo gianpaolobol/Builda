@@ -4,12 +4,11 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from random import Random
 from time import perf_counter
-from uuid import uuid4
 
 from . import __version__
 from .contracts import Problem
 from .evaluator import mean_absolute_error
-from .memory import save_receipt
+from .memory import ExperimentJournal, code_fingerprint, save_receipt
 from .program import MAX_COEFFICIENT, Program
 
 STRATEGIES = ("baseline", "classifier", "rules", "random", "evolution")
@@ -120,6 +119,18 @@ def run(
         ):
             raise ValueError("invalid proposer identifier")
 
+    metadata = {
+        "engine_version": __version__, "git_revision": revision, "code_sha256": code_fingerprint(),
+        "problem": problem.name, "dataset_version": problem.dataset_version,
+        "dataset_sha256": problem.dataset_sha256, "seed": seed,
+        "budget": budget, "strategy": strategy, "baseline": problem.baseline.to_dict(),
+        "proposers": sorted({source for source, _ in proposals}),
+    }
+    with ExperimentJournal(database, metadata) as journal:
+        return _search(problem, seed, budget, database, strategy, revision, proposals, journal)
+
+
+def _search(problem, seed, budget, database, strategy, revision, proposals, journal) -> dict:
     start = perf_counter()
     rng = Random(seed)
     development, validation, holdout = problem.splits
@@ -138,7 +149,9 @@ def run(
                 if len(candidate.weights) != problem.feature_count:
                     raise ValueError("proposal arity differs from problem contract")
             except ValueError as error:
-                attempts.append({"proposer": source, "status": "invalid", "reason": str(error)})
+                rejected = {"proposer": source, "status": "invalid", "reason": str(error)}
+                journal.record_trial(ordinal, rejected)
+                attempts.append(rejected)
                 continue
             parents = [baseline.fingerprint]
         else:
@@ -149,11 +162,16 @@ def run(
             "proposer": source,
         }
         if fingerprint in seen:
-            attempts.append({**trial, "status": "duplicate"})
+            duplicate = {**trial, "status": "duplicate"}
+            journal.record_trial(ordinal, duplicate)
+            attempts.append(duplicate)
             continue
         seen.add(fingerprint)
+        journal.record_trial(ordinal, {**trial, "status": "evaluating"})
         error = mean_absolute_error(candidate, development)
-        attempts.append({**trial, "status": "scored", "development_mae": error})
+        evaluated = {**trial, "status": "scored", "development_mae": error}
+        journal.record_trial(ordinal, evaluated)
+        attempts.append(evaluated)
         scored.append(ScoredProgram(candidate, error))
         population = select_population(scored)
 
@@ -174,9 +192,10 @@ def run(
         decision = "threshold_met" if accepted else "insufficient_holdout_gain"
     result = {
         "schema": "builda.experiment.v1",
-        "id": str(uuid4()),
+        "id": journal.id,
         "engine_version": __version__,
         "git_revision": revision,
+        "code_sha256": journal.metadata["code_sha256"],
         "problem": problem.name,
         "dataset_version": problem.dataset_version,
         "dataset_sha256": problem.dataset_sha256,

@@ -13,3 +13,10 @@ DTM 5x5 ultima edizione della Regione Emilia-Romagna, acquisito il 28 novembre
 https://creativecommons.org/licenses/by/4.0/ . Dati riorganizzati dal GeoTIFF
 come griglia JSON. URL, hash e limiti in docs/TERRAIN.md e nella ricevuta
 benchmarks/results/corno-terrain-v1.json. Il codice di conversione è originale.
+
+## Interrogazioni cartografiche di bosco e acqua
+
+Le risposte in benchmarks/data/natural sono riprodotte dal WMS DBTR della
+Regione Emilia-Romagna, attribuzione Regione Emilia-Romagna, Database
+Topografico Regionale, licenza CC BY 4.0. Le query originali, le fonti e gli hash
+sono in receipt.json. Le geometrie sono assenti nelle risposte conservate.

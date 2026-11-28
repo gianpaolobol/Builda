@@ -9,8 +9,9 @@ Rust dopo aver profilato scansione delle geometrie e serializzazione su dati rea
   La ricerca deduplica per hash, registra i genitori e conserva classi di complessità.
 - **Valutazione**  Il valutatore applica MAE e controlli di tipo. Sviluppo orienta la
   ricerca, validazione sceglie il campione, holdout confronta solo baseline e campione.
-- **Memoria**  Transazione SQLite per run concluso e relativi tentativi. Duplicati
-  conservati. Un crash prima della transazione non lascia un esperimento riprendibile.
+- **Memoria**  Journal SQLite incrementale, con tentativi salvati prima della
+  valutazione. Ricevuta finale e stato completato atomici. Esperimenti interrotti
+  ispezionabili, con ripresa automatica ancora aperta. Dettagli in EXPERIMENT_MEMORY.md.
 - **Contenimento**  I programmi sono dati senza I/O e il costo per esempio è limitato
   dal contratto. Il wrapper HTTP è locale. Un sandbox OS per programmi arbitrari
   e il sistema di quote distribuite sono gate futuri.
