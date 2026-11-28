@@ -83,3 +83,21 @@ contengono osservazioni puntuali di fauna o funghi.
 Rami di integrazione Forgia #62 e World Explorer #54 verificati invariati ai
 riferimenti 8781ae0 e f6eb03d. Verifiche solo locali, build finali ancora nel
 gate previsto dal titolare.
+
+## Lotto GLB del terreno
+
+Parent pubblicato e52a345, PR #5. Aggiunto export glTF 2.0 binario da griglia
+validata con coordinate metriche locali, normali, provenienza, CRS, datum,
+origine e hash. L'output binario usa indici uint32 anche oltre 65.535 vertici.
+Comando CLI terrain --glb con protezione dell'output esistente.
+
+31 test Python locali superati. Revisione indipendente della decodifica,
+30 campioni casuali con vuoti e caso massimo, 100% delle 1024 coordinate del
+campione Corno conservate nell'export GLB. File di 49.252 byte riproducibile.
+Prova reale Chromium/Cesium riuscita nel frame locale con lettura framebuffer.
+Verifica Khronos ufficiale, posizionamento globale e adattatore dell'app
+World Explorer rimangono aperti. Il datum del campione resta non verificato.
+
+Il caso massimo locale produce circa 3,16 MB, tempo 0,457 s e picco RSS del
+processo 89.740 KiB nella misura del revisore. Sono evidenze di funzionamento
+locale. La CI e le build restano riservate al candidato consolidato.

@@ -53,3 +53,54 @@ gestione dei vuoti, metadati e CLI con tutela dell'output esistente. La revision
 indipendente ha anche misurato il caso massimo su Linux. Renderer World Explorer,
 trasformazioni altimetriche, DTM alpino, acque, boschi, habitat e biodiversità
 rimangono i prossimi lotti del piano territoriale.
+
+## Esportazione glTF binaria
+
+```sh
+python -m builda terrain benchmarks/data/corno-grid-v1.json corno.glb --glb
+```
+
+L'export produce un GLB glTF 2.0 con posizioni float32, normali, indici uint32 e
+materiale uniforme. Gli indici a 32 bit supportano anche la griglia massima di
+66.049 vertici. Il file include un unico buffer binario e tutte le risorse
+geometriche richieste alla scena. Le celle senza quattro quote valide restano
+vuote. Il comando richiede un output nuovo e protegge quello già esistente.
+
+Il frame locale è metrico con assi est, alto e sud. L'origine, il CRS
+orizzontale, il datum verticale, la provenienza e l'hash della griglia sono
+salvati in asset.extras con schema builda.local-terrain.v1. La ricostruzione
+nel frame sorgente usa x=origin[0]+local[0], y=origin[1]-local[2],
+z=origin[2]+local[1]. Questa traslazione riduce gli errori dovuti alle grandi
+coordinate proiettate nella rappresentazione float32.
+
+La [specifica Khronos glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html)
+definisce coordinate, chunk e accessori usati nell'export originale Builda.
+La verifica del campione reale ha ricostruito tutte le coordinate esattamente.
+Per altri dati la conversione float32 introduce una quantizzazione da misurare.
+Il materiale uniforme serve alla visualizzazione della geometria e non
+rappresenta una classificazione della vegetazione.
+
+Il caricamento nel mondo richiede un posizionamento verificato e una
+trasformazione tra il sistema proiettato e quello del consumer. Il datum del
+campione regionale rimane da verificare. I metadati del GLB conservano questo
+limite insieme alla geometria locale.
+
+## Prova locale del caricamento
+
+La decodifica indipendente ha verificato header, chunk, accessor, indici,
+winding e normali. Sul campione Corno il GLB occupa 49.252 byte. Il caricamento
+reale in Chromium e Cesium ha prodotto un modello pronto e pixel di terreno
+nel framebuffer, con pagina priva di errori JavaScript. Il test usa un frame
+locale e una camera predisposta per il campione del Corno alle Scale.
+
+```sh
+node tests/terrain_glb_browser_smoke.mjs /percorso/node_modules corno.glb
+```
+
+Il percorso delle dipendenze deve contenere Cesium 1.127.0 e Playwright 1.55.0,
+con Chromium già disponibile. Lo script avvia solo un server locale e blocca
+richieste esterne. Il comando è manuale e distinto dalla CI sul candidato finale.
+La verifica col validatore ufficiale Khronos resta aperta. Questa prova
+riguarda l'importazione e la resa locale, mentre l'inserimento georeferenziato
+nell'app World Explorer richiede il relativo adattatore e la validazione del
+posizionamento.
