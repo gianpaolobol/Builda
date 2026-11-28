@@ -31,3 +31,14 @@ numerici e budget. Ricevute: benchmarks/results/topology-review-v1.json e
 benchmarks/results/scaffaiolo-topology-v1.json, con hash del codice revisionato.
 L'evidenza copre contorni esterni planari; non chiude le celle per mesh, fori,
 relazioni o topologia fra oggetti. Le altre verifiche rimangono aperte.
+
+## Evidenza parziale: multipoligoni e bosco
+
+Geometria 3D/R1, GIS/R3 e Sicurezza/R6: /root/review_natural_relations,
+28 novembre 2026. Il verificatore benchmarks/multipolygon_review.py controlla
+geometria, membership, provenienza e budget; ricevute con hash dei sorgenti in
+benchmarks/results/multipolygon-review-v1.json e natural-multipolygon-v1.json.
+I riscontri browser comprendono coordinate/connettività, attribuzione e fori.
+La verifica sui poligoni con fori è sintetica; il bosco ha sei ways reali.
+Le celle complete rimangono aperte per accuratezza geografica, interazioni fra
+feature, isolamento OS e risorse multipiattaforma non ancora verificati.

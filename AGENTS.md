@@ -25,3 +25,11 @@ e candidato. Riutilizzare gli artefatti identici. Le eccezioni native richiedono
 motivazione tecnica, assenza di alternativa locale e quota gratuita verificata.
 Il gate successivo comprende collaudo fisico e store quando applicabili.
 La CI Builda è ad avvio manuale sul candidato congelato.
+
+## Checkpoint cumulativo
+
+Il ramo cumulativo di consegna è integration/builda-mvp, PR #1. Conservare i
+rami dei lotti e le ricevute. Dopo test e revisione aggiornare il ramo
+cumulativo tramite fast-forward con controllo dello SHA atteso, verificando
+prima eventuali aggiornamenti concorrenti. La promozione su main richiede
+il superamento dei relativi gate. Il push di checkpoint non avvia build.

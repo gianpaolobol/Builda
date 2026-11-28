@@ -23,8 +23,8 @@ sono in receipt.json. Le geometrie sono assenti nelle risposte conservate.
 
 ## OpenStreetMap
 
-benchmarks/data/osm contiene un estratto filtrato e normalizzato dell'API
-OpenStreetMap e la ricevuta con fonte, date e trasformazioni. © OpenStreetMap
+benchmarks/data/osm contiene estratti filtrati e normalizzati dell'API
+OpenStreetMap per acqua e bosco, con ricevute di fonte, date e trasformazioni. © OpenStreetMap
 contributors. Dati e database derivati sotto ODbL 1.0,
 https://opendatacommons.org/licenses/odbl/1-0/ . Le condizioni specifiche sono
 riportate in benchmarks/data/osm/LICENSE.md. Il codice originale Builda

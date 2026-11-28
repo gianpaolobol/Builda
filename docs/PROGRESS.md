@@ -142,3 +142,39 @@ completare relazioni/fori, poi verificare l'inserimento di acqua e terreno.
 Il benchmark storico Bologna resta diagnostico: guadagno 6,10%, gate 20%
 fallito. Occorrono feature indipendenti e un nuovo protocollo spaziale
 predefinito prima di qualsiasi nuova misura definitiva. V1 ancora aperta.
+
+## Lotto boschi reali e multipoligoni con fori
+
+Parent 39dd45e, ramo integration/natural-multipolygons. Tre agenti effettivi:
+/root/natural_relations per implementazione, /root/woodland_source per fonte,
+/root/review_natural_relations per revisione indipendente. Aggiunti assemblaggio
+versionato di membri way completi, fori e outer disgiunti, vincoli di identità,
+limiti globali e controllo della provenienza duplicata. Una way acqua interna
+a un bosco conserva la propria feature. Le relazioni di classi miste possono
+lasciare sovrapposizioni fra feature, fuori dalla verifica corrente.
+
+Acquisiti sei contorni boschivi reali nell'Appennino: 158 coordinate, 352
+confronti. Fonte OSM ODbL 1.0, acquisizione 28 novembre 2026, modifiche della
+mappa 2013/2017. Nessuna misura indipendente di accuratezza, attualità, altezze
+o presenza di specie. Normalizzatore XML originale con redazione account e
+limiti; aggiunti test per rifiutare DTD anche in UTF-16/32.
+
+59 test locali superati. Revisione replicabile con 1.500 casi geometrici,
+15 verifiche di assemblaggio e 8 dell'importatore, tutti superati. Replay dei
+precedenti 15.000 casi topologici riuscito. Tre prove Chromium/Cesium reali:
+bosco con sei entità; fixture relation con quattro entità e un foro; fixture
+pixel con foro nero, bosco verde e acqua blu. Coordinate e connettività
+confrontate a sette decimali in gradi. Le relazioni testate sono sintetiche.
+
+Ricevute e log in benchmarks/results/natural-multipolygon-v1.json,
+multipolygon-review-v1.json e natural-multipolygon-tests.txt. Stato live dei
+consumer invariato: Forgia #62 8781ae0, World Explorer #54 f6eb03d. Nessun
+intervento nei loro rami, nessuna CI/build/deploy o chiamata provider a pagamento.
+I costi monetari degli agenti Work non sono misurati. Il ramo cumulativo di
+consegna rimane integration/builda-mvp, PR #1, aggiornabile con fast-forward
+e lease dopo il gate del lotto; main mantiene il proprio percorso di rilascio.
+
+Prossimo obiettivo: collegare superfici acqua/bosco al terreno con CRS/datum e
+copertura verificati, acquisire relazioni reali complete e proseguire il nuovo
+protocollo Bologna con feature indipendenti. Il risultato storico Bologna
+6,10% resta inferiore al gate 20%; nessun nuovo holdout aperto, V1 ancora aperta.

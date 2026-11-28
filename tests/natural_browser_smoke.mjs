@@ -13,6 +13,25 @@ if (!dependenciesArgument || !artifactArgument) {
 }
 const dependencies = path.resolve(dependenciesArgument);
 const artifact = path.resolve(artifactArgument);
+const expected = JSON.parse(await fs.readFile(artifact, 'utf8'));
+const ringSignature = positions => {
+  const points = positions.map(point => point.map(coordinate => Number(coordinate.toFixed(7))));
+  if (JSON.stringify(points[0]) === JSON.stringify(points.at(-1))) points.pop();
+  // Compare undirected edges, preserving connectivity while allowing a
+  // cyclic shift or reversed winding. Tolerance: seven decimal degrees.
+  return JSON.stringify(points.map((point, index) =>
+    JSON.stringify([point, points[(index + 1) % points.length]].sort((a, b) => a[0] - b[0] || a[1] - b[1])),
+  ).sort());
+};
+const polygonSignature = rings => JSON.stringify({
+  exterior: ringSignature(rings[0]),
+  holes: rings.slice(1).map(ringSignature).sort(),
+});
+const expectedPolygons = expected.features.flatMap(feature => {
+  const geometry = feature.geometry;
+  const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+  return polygons.map(polygonSignature);
+}).sort();
 const cesiumRoot = path.join(dependencies, 'cesium/Build/Cesium');
 const {chromium} = await import(pathToFileURL(path.join(dependencies, 'playwright/index.mjs')));
 const contentTypes = {
@@ -78,6 +97,22 @@ try {
     const artifact = await (await fetch('/layer.geojson')).json();
     document.getElementById('attribution').textContent = artifact.attribution + ' · ' + artifact.license;
     const data = await Cesium.GeoJsonDataSource.load(artifact, {fill: Cesium.Color.BLUE, stroke: Cesium.Color.CYAN});
+    const time = Cesium.JulianDate.now();
+    const polygons = data.entities.values.filter(entity => entity.polygon).map(entity => {
+      const hierarchy = entity.polygon.hierarchy.getValue(time);
+      const coordinates = positions => positions.map(position => {
+        const point = Cesium.Cartographic.fromCartesian(position);
+        return [Cesium.Math.toDegrees(point.longitude), Cesium.Math.toDegrees(point.latitude)];
+      });
+      if ((hierarchy.holes || []).some(hole => (hole.holes || []).length)) {
+        throw new Error('Unexpected nested polygon hierarchy');
+      }
+      const layer = entity.properties.layer.getValue(time);
+      entity.polygon.material = new Cesium.ColorMaterialProperty(
+        layer === 'woodland' ? Cesium.Color.LIME : Cesium.Color.BLUE,
+      );
+      return [coordinates(hierarchy.positions), ...(hierarchy.holes || []).map(hole => coordinates(hole.positions))];
+    });
     await viewer.dataSources.add(data);
     const afterFrames = (condition) => new Promise((resolve, reject) => {
       let frames = 0;
@@ -97,18 +132,40 @@ try {
     const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
     const pixels = new Uint8Array(canvas.width * canvas.height * 4);
     gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-    let bluePixels = 0;
+    let bluePixels = 0, greenPixels = 0;
     for (let i = 0; i < pixels.length; i += 4) {
       const [red, green, blue] = pixels.subarray(i, i + 3);
       if (blue > red * 1.08 && blue > green * 1.08 && blue > 25) bluePixels++;
+      if (green > red * 1.08 && green > blue * 1.08 && green > 25) greenPixels++;
     }
-    return {cesiumVersion: Cesium.VERSION, entities: data.entities.values.length, bluePixels};
+    const probes = (artifact.render_probes || []).map(probe => {
+      const position = Cesium.Cartesian3.fromDegrees(...probe.coordinate);
+      const screen = Cesium.SceneTransforms.worldToWindowCoordinates(viewer.scene, position);
+      if (!screen || screen.x < 0 || screen.y < 0 || screen.x >= canvas.width || screen.y >= canvas.height) {
+        throw new Error('Render probe outside canvas');
+      }
+      const offset = ((canvas.height - 1 - Math.floor(screen.y)) * canvas.width + Math.floor(screen.x)) * 4;
+      return {expected: probe.layer, rgb: [...pixels.slice(offset, offset + 3)]};
+    });
+    return {cesiumVersion: Cesium.VERSION, entities: data.entities.values.length, bluePixels, greenPixels, polygons, probes};
   });
-  assert.equal(await page.locator('#attribution').textContent(), '© OpenStreetMap contributors · ODbL-1.0');
+  assert.equal(await page.locator('#attribution').textContent(), expected.attribution + ' · ' + expected.license);
   assert.deepEqual(errors, []);
-  assert.equal(result.entities, 1);
-  assert.ok(result.bluePixels > 1000, 'Water must produce visible framebuffer pixels');
-  console.log(JSON.stringify(result));
+  assert.equal(result.entities, expectedPolygons.length);
+  assert.deepEqual(result.polygons.map(polygonSignature).sort(), expectedPolygons, 'Cesium must preserve exterior and hole coordinates');
+  const hasWoodland = expected.features.some(feature => feature.properties.layer === 'woodland');
+  const hasWater = expected.features.some(feature => feature.properties.layer === 'water');
+  assert.ok(!hasWater || result.bluePixels > 1000, 'Water must produce visible framebuffer pixels');
+  assert.ok(!hasWoodland || result.greenPixels > 1000, 'Woodland must produce visible framebuffer pixels');
+  for (const probe of result.probes) {
+    const [red, green, blue] = probe.rgb;
+    if (probe.expected === 'background') assert.ok(red < 10 && green < 10 && blue < 10, 'Hole must remain unfilled');
+    else if (probe.expected === 'woodland') assert.ok(green > 25 && green > red * 1.08 && green > blue * 1.08, 'Woodland probe must be green');
+    else if (probe.expected === 'water') assert.ok(blue > 25 && blue > red * 1.08 && blue > green * 1.08, 'Water probe must be blue');
+    else throw new Error('Unsupported synthetic render probe');
+  }
+  const {polygons, ...metrics} = result;
+  console.log(JSON.stringify({...metrics, polygons: polygons.length, holes: polygons.reduce((sum, rings) => sum + rings.length - 1, 0), coordinates_verified: true}));
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
