@@ -106,3 +106,40 @@ Il guadagno aggregato rispetto al riferimento migliore è del 6,10%. La soglia d
 | Artefatto congelato | `9748f5560095cee1b5a53322fe715ee816982268a36eb075a78e13c1a4ac203b` |
 | Programma Builda | `03a5f44243d60ca7f6cc570de0ef5f9379056d007b732d40586d22de4ebc0811` |
 | Esperimento Builda di sviluppo | `35729e5a-dc88-4202-9cad-29eb521e4083` |
+
+### Trasferimento fra blocchi di sviluppo
+
+Il comando seguente confronta sette metodi sui 559 volumi edilizi dei sei blocchi
+già disponibili per sviluppo e validazione. In ciascuna iterazione, un blocco è
+destinato alla misura, il successivo nell'ordine del manifesto alla selezione
+e gli altri quattro all'addestramento. La corsa usa seed 42 e 256 proposte per
+blocco. Il runner legge solo il manifesto di sviluppo e le relative schede CTC.
+
+```sh
+python -m benchmarks.bologna_spatial /percorso/development --database spatial.sqlite
+```
+
+| Metodo | MAE ponderato per volume (m) |
+| --- | ---: |
+| Costante 12 m | 6,246 |
+| Regola fissa da area | 5,622 |
+| Mediana delle altezze di addestramento | 5,651 |
+| Mediana dei 15 vicini per area e compattezza | 6,163 |
+| Riferimento affine supervisionato | 6,500 |
+| Riferimento affine supervisionato con soglia | 6,476 |
+| Builda | 6,292 |
+
+Il [report per blocco](../benchmarks/results/bologna-development-spatial-v1.json)
+è identico in due esecuzioni sugli stessi snapshot. La regola da area ha il
+miglior errore aggregato, ma a Barca la costante ottiene 8,664 m contro 9,962 m
+della regola. La struttura a fold serve alla diagnosi su dati comuni di
+sviluppo. Il risultato storico sui 285 volumi e la soglia del 20% restano
+registrati separatamente.
+
+Per una nuova misura definitiva servono blocchi riservati, un buffer fissato
+prima dell'apertura e una fonte altimetrica con filiera verificabile. La
+[scheda CTC](https://opendata.comune.bologna.it/explore/dataset/c_a944ctc_edifici_pl/)
+descrive aggiornamenti anche da LiDAR. Il [quadro di unione LiDAR 2023](https://geoportale.regione.emilia-romagna.it/catalogo/dati-cartografici/cartografia-di-base/quadri-di-unione/layer-1740409868.07)
+documenta tasselli con DTM, DSM e LAS. L'indice da solo lascia da verificare
+accesso, licenza dei file e indipendenza rispetto all'aggiornamento delle
+singole quote CTC.
