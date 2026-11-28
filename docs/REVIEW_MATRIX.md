@@ -21,3 +21,13 @@ Le verifiche ancora aperte si chiudono con ricevuta contenente identificatore,
 SHA, revisore effettivo, ambiente, comando, esito ed evidenza. Le prove già
 eseguite sono registrate in [PROGRESS.md](PROGRESS.md), [GEO.md](GEO.md) e
 [BENCHMARKS.md](BENCHMARKS.md). Questa matrice definisce le verifiche da eseguire.
+
+## Evidenza parziale: contorni naturali
+
+Geometria 3D/R1 e Geometria 3D/R6: revisore effettivo
+/root/review_topology, 28 novembre 2026. Il comando
+`python -m benchmarks.topology_review` replica controlli su anelli, predicati
+numerici e budget. Ricevute: benchmarks/results/topology-review-v1.json e
+benchmarks/results/scaffaiolo-topology-v1.json, con hash del codice revisionato.
+L'evidenza copre contorni esterni planari; non chiude le celle per mesh, fori,
+relazioni o topologia fra oggetti. Le altre verifiche rimangono aperte.
