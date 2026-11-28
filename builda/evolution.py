@@ -101,6 +101,7 @@ def pareto_front(scored: list[ScoredProgram]) -> list[ScoredProgram]:
 def run(
     problem: Problem, *, seed: int, budget: int, database: Path, strategy: str = "evolution",
     revision: str | None = None,
+    proposals: tuple[tuple[str, dict], ...] = (),
 ) -> dict:
     if type(seed) is not int or not 0 <= seed <= 2**32 - 1:
         raise ValueError("seed outside supported bounds")
@@ -111,6 +112,14 @@ def run(
     if strategy in ("classifier", "rules") and problem.baseline.split_feature >= 0:
         raise ValueError("ablation requires a baseline without a classifier")
 
+    if len(proposals) > budget or (proposals and strategy != "evolution"):
+        raise ValueError("external proposals require evolution and share its budget")
+    for source, _ in proposals:
+        if type(source) is not str or not 1 <= len(source) <= 64 or not source.isascii() or not all(
+            char.isalnum() or char in "_-." for char in source
+        ):
+            raise ValueError("invalid proposer identifier")
+
     start = perf_counter()
     rng = Random(seed)
     development, validation, holdout = problem.splits
@@ -120,10 +129,25 @@ def run(
     population = [initial]
     seen = {baseline.fingerprint}
     attempts = []
-    for _ in range(0 if strategy == "baseline" else budget):
-        candidate, parents = propose(baseline, population, rng, strategy)
+    for ordinal in range(0 if strategy == "baseline" else budget):
+        source = "local_deterministic"
+        if ordinal < len(proposals):
+            source, data = proposals[ordinal]
+            try:
+                candidate = Program.from_dict(data)
+                if len(candidate.weights) != problem.feature_count:
+                    raise ValueError("proposal arity differs from problem contract")
+            except ValueError as error:
+                attempts.append({"proposer": source, "status": "invalid", "reason": str(error)})
+                continue
+            parents = [baseline.fingerprint]
+        else:
+            candidate, parents = propose(baseline, population, rng, strategy)
         fingerprint = candidate.fingerprint
-        trial = {"program": candidate.to_dict(), "fingerprint": fingerprint, "parents": parents}
+        trial = {
+            "program": candidate.to_dict(), "fingerprint": fingerprint, "parents": parents,
+            "proposer": source,
+        }
         if fingerprint in seen:
             attempts.append({**trial, "status": "duplicate"})
             continue
@@ -139,10 +163,15 @@ def run(
     validation_scores = [ScoredProgram(program, mean_absolute_error(program, validation))
                          for program in finalists]
     champion = min(validation_scores, key=lambda candidate: candidate.order)
-    baseline_error = mean_absolute_error(baseline, holdout)
-    holdout_error = mean_absolute_error(champion.program, holdout)
-    gain = (baseline_error - holdout_error) / baseline_error if baseline_error else 0.0
-    accepted = holdout_error < baseline_error and gain >= problem.minimum_gain
+    baseline_error = holdout_error = gain = None
+    accepted = False
+    decision = "awaiting_holdout"
+    if holdout is not None:
+        baseline_error = mean_absolute_error(baseline, holdout)
+        holdout_error = mean_absolute_error(champion.program, holdout)
+        gain = (baseline_error - holdout_error) / baseline_error if baseline_error else 0.0
+        accepted = holdout_error < baseline_error and gain >= problem.minimum_gain
+        decision = "threshold_met" if accepted else "insufficient_holdout_gain"
     result = {
         "schema": "builda.experiment.v1",
         "id": str(uuid4()),
@@ -154,9 +183,11 @@ def run(
         "seed": seed,
         "budget": budget,
         "strategy": strategy,
-        "proposer": "local_deterministic",
+        "proposer": "mixed" if proposals else "local_deterministic",
+        "external_proposers": sorted({source for source, _ in proposals}),
+        "external_proposals": len(proposals),
         "model": None,
-        "provider_cost": 0,
+        "provider_cost": None if proposals else 0,
         "baseline": baseline.to_dict(),
         "champion": champion.program.to_dict(),
         "champion_sha256": champion.program.fingerprint,
@@ -166,9 +197,10 @@ def run(
         "relative_gain": gain,
         "minimum_gain": problem.minimum_gain,
         "accepted": accepted,
-        "decision": "threshold_met" if accepted else "insufficient_holdout_gain",
+        "decision": decision,
         "evaluations": len(scored),
-        "duplicates": len(attempts) - len(scored) + 1,
+        "duplicates": sum(trial["status"] == "duplicate" for trial in attempts),
+        "invalid_proposals": sum(trial["status"] == "invalid" for trial in attempts),
         "elapsed_seconds": perf_counter() - start,
         "development_pareto_front": [
             {"fingerprint": entry.program.fingerprint, "mae": entry.error,

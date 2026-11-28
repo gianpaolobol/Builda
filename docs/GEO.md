@@ -67,3 +67,42 @@ Ramo `research/builda` verificato a `1c5027e0e64697d4cc5d2c9b5b8eca37b2ea9b38`. 
 - Prove richieste: fixture glTF e coordinate di controllo, due tile con giunto, CSP e same-origin, cache invalidata per release, test di modalità disabilitata e fallback, caricamento in Cesium della stessa release con smoke test browser.
 
 Il contratto è una proposta derivata dalla revisione del ramo. Questa ricognizione non pubblica dati, non aggiorna World Explorer e non assegna una qualità reale al benchmark sintetico.
+
+## Diagnostica Builda su CTC reale
+
+`benchmarks.bologna` legge l'API pubblica del Comune di Bologna senza dipendenze esterne o credenziali. Il protocollo `bologna-ctc-height-diagnostic-v1` predefinisce nove rettangoli WGS84. Sviluppo (Borgo Panigale, Barca, Santa Viola), validazione (Porto, Centro, Colli) e holdout (Savena, San Donato, Pilastro) hanno una separazione orizzontale minima di circa 1,18 km tra partizioni. Per ciascun blocco si interrogano al massimo 100 record con altezza positiva ordinati per codice. Si conservano solo geometrie interamente interne alla bbox e con area, perimetro e altezza finiti e positivi. L'evaluatore controlla che gli identificativi siano disgiunti.
+
+Le feature sono due, il logaritmo dell'area in pianta e il logaritmo del perimetro. Il target è la quota di gronda meno quella al piede. Builda parte dalla costante di 12 m e usa 256 proposte con seed 42. La selezione usa sviluppo e validazione e salva un programma immutabile prima di caricare l'holdout. La misura finale confronta MAE della costante di 12 m, della regola da area descritta sopra e di Builda. Il protocollo fissa una riduzione minima di MAE del 20% rispetto al migliore dei due riferimenti ponderati per record, con indicatori distinti per blocco. La ricevuta di addestramento rimane in attesa del test finale. Il punteggio di holdout è calcolato solo dal comando `evaluate`.
+
+Dalla radice di Builda, con Python 3.11 o superiore:
+
+```bash
+mkdir ../bologna-diagnostic
+python -m benchmarks.bologna acquire development ../bologna-diagnostic/development
+python -m benchmarks.bologna train ../bologna-diagnostic/development ../bologna-diagnostic/frozen.json --database ../bologna-diagnostic/train.sqlite
+python -m benchmarks.bologna acquire holdout ../bologna-diagnostic/holdout
+python -m benchmarks.bologna evaluate ../bologna-diagnostic/development ../bologna-diagnostic/holdout ../bologna-diagnostic/frozen.json
+```
+
+Per ripetere una misura esatta servono gli stessi snapshot. Ogni partizione salva URL, data di acquisizione, licenza, attribuzione e hash dei payload. La valutazione controlla hash, schema, bbox, conteggi, identità del modello e corrispondenza del manifesto di sviluppo. I risultati restano diagnostici perché provengono da un unico catalogo, usano un campionamento non casuale, possono includere porzioni dello stesso tipo edilizio e non coprono l'intera città. Servono rilievi con provenienza indipendente, più classi morfologiche e altre città per trarre conclusioni di generalizzazione.
+
+### Esito del 28 novembre 2026
+
+280 unità nello sviluppo, 279 in validazione e 285 nel test. Il modello congelato ha ottenuto 5,048 m di MAE in validazione. La misura su holdout è la seguente.
+
+| Blocco holdout | Unità | MAE costante | MAE regola da area | MAE Builda |
+| --- | ---: | ---: | ---: | ---: |
+| Savena | 96 | 8,252 m | 8,687 m | 9,121 m |
+| San Donato | 93 | 8,737 m | 9,281 m | 8,423 m |
+| Pilastro | 96 | 6,802 m | 6,050 m | 4,802 m |
+| Totale | 285 | 7,922 m | 7,993 m | 7,438 m |
+
+Il guadagno aggregato rispetto al riferimento migliore è del 6,10%. La soglia del 20% non è stata raggiunta e a Savena l'errore è aumentato di 0,869 m rispetto alla costante. La prossima prova deve usare feature misurate aggiuntive e nuovi blocchi finali, preservando la valutazione già eseguita.
+
+| Evidenza | Identificativo |
+| --- | --- |
+| Manifesto sviluppo/validazione | `777f2a3bf0ba11b115b3cd89ccad66e53c04fcef9b4d6b260340cf731c628a8b` |
+| Manifesto holdout | `5fce428ecef2f66bb9c90b3cd8261d5b5d990ac72e04d12290f59bac1635c7d0` |
+| Artefatto congelato | `9748f5560095cee1b5a53322fe715ee816982268a36eb075a78e13c1a4ac203b` |
+| Programma Builda | `03a5f44243d60ca7f6cc570de0ef5f9379056d007b732d40586d22de4ebc0811` |
+| Esperimento Builda di sviluppo | `35729e5a-dc88-4202-9cad-29eb521e4083` |

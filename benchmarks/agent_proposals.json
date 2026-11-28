@@ -1,0 +1,26 @@
+{
+  "calibration": {
+    "proposer": "work.proposer_calibration",
+    "rationale": "Steeper positive slope for feature 0 and negative effect for feature 1, with thresholds near jumps in development residual means.",
+    "programs": [
+      {"weights":[15,-4],"bias":15,"split_feature":-1,"split_at":0,"split_offset":0},
+      {"weights":[14,-3],"bias":10,"split_feature":0,"split_at":2,"split_offset":12},
+      {"weights":[14,-4],"bias":6,"split_feature":0,"split_at":-2,"split_offset":11},
+      {"weights":[12,-4],"bias":0,"split_feature":0,"split_at":-2,"split_offset":19},
+      {"weights":[15,-2],"bias":21,"split_feature":1,"split_at":-2,"split_offset":-9},
+      {"weights":[16,0],"bias":25,"split_feature":1,"split_at":0,"split_offset":-17}
+    ]
+  },
+  "terrain": {
+    "proposer": "work.proposer_terrain",
+    "rationale": "Stronger storey slope, modest footprint adjustment and roof threshold near the observed development residual gaps.",
+    "programs": [
+      {"weights":[5,2,3],"bias":103,"split_feature":-1,"split_at":0,"split_offset":0},
+      {"weights":[6,2,2],"bias":103,"split_feature":-1,"split_at":0,"split_offset":0},
+      {"weights":[5,3,2],"bias":102,"split_feature":-1,"split_at":0,"split_offset":0},
+      {"weights":[4,2,3],"bias":101,"split_feature":0,"split_at":0,"split_offset":4},
+      {"weights":[5,2,2],"bias":101,"split_feature":0,"split_at":-2,"split_offset":2},
+      {"weights":[5,2,0],"bias":100,"split_feature":2,"split_at":0,"split_offset":5}
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+from contextlib import closing
 import json
 from pathlib import Path
 import sqlite3
@@ -41,7 +42,7 @@ class EngineTests(unittest.TestCase):
                     {key: val for key, val in second.items() if key not in ignored},
                 )
                 self.assertTrue(first["accepted"])
-                with sqlite3.connect(self.database) as conn:
+                with closing(sqlite3.connect(self.database)) as conn:
                     rows = conn.execute(
                         "SELECT receipt FROM attempts WHERE run_id=? ORDER BY ordinal", (first["id"],)
                     ).fetchall()
@@ -72,3 +73,26 @@ class EngineTests(unittest.TestCase):
         with patch("builda.evolution.save_receipt", side_effect=OSError("write failed")):
             with self.assertRaisesRegex(OSError, "write failed"):
                 run(load_problem("calibration"), seed=11, budget=1, database=self.database)
+
+    def test_external_proposals_share_budget_and_reject_invalid_operands(self):
+        valid = Program((15, -6), 7, 1, 1, 16).to_dict()
+        invalid = {**valid, "bias": 101}
+        result = run(load_problem("calibration"), seed=11, budget=2, database=self.database,
+                     proposals=(("agent.one", invalid), ("agent.two", valid)))
+        self.assertEqual(result["invalid_proposals"], 1)
+        self.assertEqual(result["evaluations"], 2)
+        self.assertEqual(result["champion"], valid)
+        self.assertIsNone(result["provider_cost"])
+        with closing(sqlite3.connect(self.database)) as connection:
+            rows = connection.execute("SELECT receipt FROM attempts ORDER BY ordinal").fetchall()
+        self.assertEqual([json.loads(row[0])["status"] for row in rows], ["invalid", "scored"])
+
+    def test_train_without_holdout_cannot_promote(self):
+        problem = load_problem("calibration")
+        development, validation, _ = problem.splits
+        sealed = Problem(problem.name, problem.feature_count, problem.baseline,
+                         (development, validation, None), problem.minimum_gain)
+        result = run(sealed, seed=11, budget=8, database=self.database)
+        self.assertFalse(result["accepted"])
+        self.assertIsNone(result["champion_holdout_mae"])
+        self.assertEqual(result["decision"], "awaiting_holdout")

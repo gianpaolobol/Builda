@@ -7,6 +7,7 @@ separati. L'esecuzione del prototipo è locale e non richiede provider AI.
 ```sh
 python -m unittest discover -s tests -v
 python -m builda run calibration --seed 11 --budget 256 --database experiments.sqlite --export champion.json
+python -m builda predict champion.json 2.5 1.0
 python -m builda run terrain --seed 11 --budget 256 --database experiments.sqlite
 python -m benchmarks.compare --database benchmark.sqlite
 python -m builda serve

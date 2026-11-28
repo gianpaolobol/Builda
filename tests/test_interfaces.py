@@ -7,7 +7,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
 
-from builda.__main__ import MAX_BODY_BYTES, ExperimentServer
+from builda.__main__ import MAX_BODY_BYTES, ExperimentServer, predict_from_artifact
+from builda.program import Program
 
 
 class CommandLineTests(unittest.TestCase):
@@ -34,6 +35,11 @@ class CommandLineTests(unittest.TestCase):
                 json.loads(program),
                 {"schema": "builda.program.v1", "program": experiment["champion"]},
             )
+
+            prediction = predict_from_artifact(artifact, [2.5, 1.0])
+            expected = Program.from_dict(experiment["champion"])
+            self.assertEqual(prediction["program_sha256"], expected.fingerprint)
+            self.assertEqual(prediction["prediction"], expected.predict((2.5, 1.0)))
 
             second = subprocess.run(command, capture_output=True, text=True, timeout=10)
             self.assertEqual(second.returncode, 1)

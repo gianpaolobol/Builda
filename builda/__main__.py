@@ -12,8 +12,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from .evolution import run
+from .evolution import STRATEGIES, run
 from .problems import PROBLEM_NAMES, load_problem
+from .program import Program
 
 DEFAULT_SEED = 42
 DEFAULT_BUDGET = 64
@@ -22,7 +23,6 @@ MAX_BODY_BYTES = 4096
 MAX_SEED = 2**32 - 1
 MAX_BUDGET = 512
 API_VERSION = 1
-STRATEGIES = ("evolution", "random", "rules", "classifier", "baseline")
 LOGGER = logging.getLogger(__name__)
 
 
@@ -73,6 +73,21 @@ def export_program(path: Path, result: dict) -> None:
     finally:
         if temporary_path is not None:
             temporary_path.unlink(missing_ok=True)
+
+
+def predict_from_artifact(path: Path, features: list[float]) -> dict:
+    with path.open("rb") as stream:
+        payload = stream.read(MAX_BODY_BYTES + 1)
+    if len(payload) > MAX_BODY_BYTES:
+        raise ValueError("Program artifact is too large.")
+    artifact = json.loads(payload.decode("utf-8"), object_pairs_hook=unique_keys)
+    if type(artifact) is not dict or set(artifact) != {"schema", "program"} or (
+        artifact["schema"] != "builda.program.v1"
+    ):
+        raise ValueError("Unsupported program artifact.")
+    program = Program.from_dict(artifact["program"])
+    return {"schema": "builda.prediction.v1", "program_sha256": program.fingerprint,
+            "prediction": program.predict(tuple(features))}
 
 
 class ExperimentServer(HTTPServer):
@@ -181,10 +196,21 @@ def main(argv: list[str] | None = None) -> int:
     run_parser.add_argument("--strategy", choices=STRATEGIES, default="evolution")
     run_parser.add_argument("--database", type=Path, default=DEFAULT_DATABASE)
     run_parser.add_argument("--export", type=Path, metavar="NEW_JSON")
+    prediction = commands.add_parser("predict", help="Run an exported program on one feature vector.")
+    prediction.add_argument("program", type=Path)
+    prediction.add_argument("features", type=float, nargs="+")
     serve_parser = commands.add_parser("serve", help="Start the loopback-only HTTP API.")
     serve_parser.add_argument("--port", type=int, default=8766)
     serve_parser.add_argument("--database", type=Path, default=DEFAULT_DATABASE)
     args = parser.parse_args(argv)
+
+    if args.command == "predict":
+        try:
+            output = predict_from_artifact(args.program, args.features)
+            print(json.dumps(output, allow_nan=False))
+        except (OSError, ValueError, RecursionError) as error:
+            parser.exit(1, f"builda: {error}\n")
+        return 0
 
     if args.command == "serve":
         if not 0 <= args.port <= 65535:

@@ -7,6 +7,7 @@ Dalla radice del repository, con Python 3.11 o successivo:
 ```sh
 python -m builda run calibration --seed 42 --budget 64 --database calibration.sqlite3
 python -m builda run terrain --seed 42 --budget 64 --database terrain.sqlite3 --export terrain-program.json
+python -m builda predict terrain-program.json 1 2 -1
 python -m builda serve --port 8766 --database builda.sqlite3
 ```
 
@@ -37,7 +38,7 @@ Il server ascolta su IPv4 loopback, verifica l'header `Host` e accetta client lo
 
 ## Forgia
 
-Il gateway Node di Forgia dispone di un proprio processo locale e mantiene separata la configurazione dei provider. Il percorso proposto usa un worker Node sullo stesso host di Builda, oppure un subprocess con la CLI quando conviene isolare un singolo job. Il worker conserva coda, tentativi, limite temporale e budget dal lato Forgia. Il runtime di Builda mantiene dataset, criteri e memoria sperimentale. L'API iniziale accetta esclusivamente i parametri dell'esperimento elencati sopra.
+Il gateway Node di Forgia dispone di un proprio processo locale e mantiene separata la configurazione dei provider. Il worker Node della PR Forgia #62 usa Builda sullo stesso host. Forgia conserva il risultato del job, identifica le richieste duplicate e applica il timeout della chiamata. Il runtime di Builda mantiene dataset, criteri e memoria sperimentale. L'API iniziale accetta esclusivamente i parametri dell'esperimento elencati sopra.
 
 ```js
 const response = await fetch("http://127.0.0.1:8766/v1/experiments", {
@@ -61,7 +62,7 @@ console.log(experiment);
 | Provider | L'eventuale agente configurato in Forgia restituisce proposte strutturate in un contratto successivo. Forgia risolve budget e disponibilità e conserva le credenziali nel proprio processo. La policy iniziale prevede costo incrementale zero. |
 | Consegna verificabile | Un worker reale deve eseguire almeno un job ripetuto, registrare la ricevuta dell'esperimento e dimostrare che il retry conserva un unico risultato di job. |
 
-Stato di questa iterazione. CLI e endpoint Builda implementati, contratto per un eventuale client Forgia definito. Worker Forgia e provider reali da collaudare. Riferimenti [stato Forgia](https://github.com/gianpaolobol/Forgia/blob/main/STATO.md) e [gateway locale](https://github.com/gianpaolobol/Forgia/blob/main/server/main.ts).
+Il gateway della [PR Forgia #62](https://github.com/gianpaolobol/Forgia/pull/62) espone in modalità opt-in `/builda/v1/experiments`. Una chiamata reale Forgia → Builda e il successivo retry dopo il riavvio hanno restituito lo stesso ID esperimento, con una sola riga nel registro Builda. Restano aperti il routing AI, il controllo TypeScript completo e la pubblicazione.
 
 ## Applicazioni successive
 

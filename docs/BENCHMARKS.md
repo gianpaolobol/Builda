@@ -34,3 +34,26 @@ mostrano recupero di comportamenti su campioni separati e riproducibilità,
 senza stabilire generalizzazione a famiglie diverse o vantaggio di costo reale.
 Il test sintetico pubblico è riutilizzabile per regressione. Per il rilascio
 usare una coorte esterna tenuta riservata al valutatore fino al confronto finale.
+
+## Proposte di agenti Work
+
+```sh
+python -m benchmarks.agent_assisted --database agent-replay.sqlite > agent-report.json
+```
+
+Due agenti programmatori distinti hanno ricevuto una sola volta i residui medi
+per fasce del set di sviluppo del rispettivo problema. Hanno consegnato sei
+proposte a testa. Il file `benchmarks/agent_proposals.json` conserva la risposta
+integrale nel formato candidato. Cinque proposte terrain sono state rifiutate
+per bias superiore al limite, prima di raggiungere il valutatore. I sei slot
+contano nel medesimo budget totale di 256. I costi degli agenti non sono misurati.
+
+| Problema | Ricerca locale, MAE mediana | Proposte Work più ricerca locale | Valutazioni distinte locale / assistita |
+| --- | ---: | ---: | ---: |
+| Calibrazione | 0,38907 | 0,35495 | 215 / 194 |
+| Altezze sintetiche | 0,17778 m | 0,11667 m | 194 / 178 |
+
+Con i cinque seed della comparazione entrambe le configurazioni hanno superato
+il gate sintetico in tutti i casi. Le proposte sono riutilizzate tra seed, così
+la misura confronta la ricerca condizionata a questo insieme di risposte. Restano
+da provare nuove coorti di risposte, routing automatico, costi e benchmark reali.

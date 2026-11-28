@@ -17,7 +17,7 @@ class Problem:
     name: str
     feature_count: int
     baseline: Program
-    splits: tuple[tuple[Case, ...], tuple[Case, ...], tuple[Case, ...]]
+    splits: tuple[tuple[Case, ...], tuple[Case, ...], tuple[Case, ...] | None]
     minimum_gain: float
     dataset_version: str = "synthetic-v1"
 
@@ -26,7 +26,9 @@ class Problem:
             raise ValueError("baseline arity differs from problem contract")
         if len(self.splits) != 3 or not 0 <= self.minimum_gain <= 1:
             raise ValueError("expected three splits and a gain fraction")
-        for rows in self.splits:
+        for index, rows in enumerate(self.splits):
+            if index == 2 and rows is None:
+                continue
             if not 1 <= len(rows) <= 2048:
                 raise ValueError("split size outside supported bounds")
             for row in rows:
@@ -36,5 +38,8 @@ class Problem:
 
     @property
     def dataset_sha256(self) -> str:
-        splits = [[(row.features, row.target) for row in split] for split in self.splits]
+        splits = [
+            [(row.features, row.target) for row in split] if split is not None else None
+            for split in self.splits
+        ]
         return sha256(json.dumps(splits, separators=(",", ":")).encode()).hexdigest()
