@@ -17,6 +17,7 @@ from .problems import PROBLEM_NAMES, load_problem
 from .program import Program
 from .terrain import terrain_mesh
 from .gltf import terrain_glb
+from .natural import natural_tile
 from .memory import inspect_experiment, list_experiments
 
 DEFAULT_SEED = 42
@@ -213,6 +214,10 @@ def main(argv: list[str] | None = None) -> int:
     terrain_parser.add_argument("grid", type=Path)
     terrain_parser.add_argument("output", type=Path)
     terrain_parser.add_argument("--glb", action="store_true", help="Export local-coordinate glTF binary.")
+    natural_parser = commands.add_parser("natural", help="Export attributed closed OSM woodland and water ways.")
+    natural_parser.add_argument("snapshot", type=Path)
+    natural_parser.add_argument("output", type=Path)
+    natural_parser.add_argument("--tile-id", required=True)
     history_parser = commands.add_parser("history", help="List completed and unfinished local experiments.")
     history_parser.add_argument("--database", type=Path, default=DEFAULT_DATABASE)
     history_parser.add_argument("--limit", type=int, default=20)
@@ -223,6 +228,23 @@ def main(argv: list[str] | None = None) -> int:
     serve_parser.add_argument("--port", type=int, default=8766)
     serve_parser.add_argument("--database", type=Path, default=DEFAULT_DATABASE)
     args = parser.parse_args(argv)
+
+    if args.command == "natural":
+        try:
+            with args.snapshot.open("rb") as stream:
+                payload = stream.read(8 * 1024 * 1024 + 1)
+            if len(payload) > 8 * 1024 * 1024:
+                raise ValueError("Natural snapshot exceeds 8 MiB.")
+            snapshot = json.loads(payload.decode("utf-8"), object_pairs_hook=unique_keys)
+            output = natural_tile(snapshot, args.tile_id)
+            export_json(args.output, output)
+            print(json.dumps({
+                "schema": output["schema"], "features": len(output["features"]),
+                "skipped": len(output["skipped"]), "content_sha256": output["content_sha256"],
+            }))
+        except (OSError, ValueError, TypeError, RecursionError) as error:
+            parser.exit(1, f"builda: {error}\n")
+        return 0
 
     if args.command in ("history", "inspect"):
         try:

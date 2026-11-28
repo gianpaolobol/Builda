@@ -101,3 +101,23 @@ World Explorer rimangono aperti. Il datum del campione resta non verificato.
 Il caso massimo locale produce circa 3,16 MB, tempo 0,457 s e picco RSS del
 processo 89.740 KiB nella misura del revisore. Sono evidenze di funzionamento
 locale. La CI e le build restano riservate al candidato consolidato.
+
+## Lotto contorni naturali
+
+Parent bf9d868, PR #6. Implementato adattatore e CLI natural per ways OSM
+chiuse di acqua e bosco, con provenienza, versione, date distinte, attribuzione,
+rifiuto di risposte incomplete, limiti di dimensione e report degli scarti.
+Conservato un estratto normalizzato ODbL 1.0 dall'API ufficiale nell'area
+Scaffaiolo dopo due errori transitori Overpass. Un poligono acqua reale, 26
+coordinate, versione 7, modifica cartografica 2020. Date di campo, quota
+d'acqua, topologia completa e collegamento alla mesh restano da verificare.
+
+Il convertitore del bosco è provato su fixture sintetiche. L'acquisizione
+del contorno di bosco reale rimane aperta. Le relazioni multipoligono sono
+scartate esplicitamente. La geometria è validata strutturalmente e per area
+orientata, con topology_verified=false.
+
+Suite locale e revisione indipendente registrate nella ricevuta
+benchmarks/results/scaffaiolo-natural-v1.json. Nessuna modifica ai consumer
+Forgia #62/World Explorer #54, verificati ai rispettivi SHA noti. Build
+riservate al candidato consolidato.

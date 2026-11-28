@@ -20,3 +20,12 @@ Le risposte in benchmarks/data/natural sono riprodotte dal WMS DBTR della
 Regione Emilia-Romagna, attribuzione Regione Emilia-Romagna, Database
 Topografico Regionale, licenza CC BY 4.0. Le query originali, le fonti e gli hash
 sono in receipt.json. Le geometrie sono assenti nelle risposte conservate.
+
+## OpenStreetMap
+
+benchmarks/data/osm contiene un estratto filtrato e normalizzato dell'API
+OpenStreetMap e la ricevuta con fonte, date e trasformazioni. © OpenStreetMap
+contributors. Dati e database derivati sotto ODbL 1.0,
+https://opendatacommons.org/licenses/odbl/1-0/ . Le condizioni specifiche sono
+riportate in benchmarks/data/osm/LICENSE.md. Il codice originale Builda
+mantiene la licenza del repository.
