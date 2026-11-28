@@ -12,6 +12,7 @@ python -m builda run terrain --seed 11 --budget 256 --database experiments.sqlit
 python -m benchmarks.compare --database benchmark.sqlite
 python -m builda terrain benchmarks/data/corno-grid-v1.json corno-mesh.json
 python -m builda terrain benchmarks/data/corno-grid-v1.json corno.glb --glb
+python -m builda natural benchmarks/data/osm/scaffaiolo-source-v1.json scaffaiolo.geojson --tile-id scaffaiolo-natural
 python -m builda history --database experiments.sqlite
 python -m builda serve
 ```
