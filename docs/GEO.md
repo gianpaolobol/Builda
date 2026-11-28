@@ -143,3 +143,31 @@ descrive aggiornamenti anche da LiDAR. Il [quadro di unione LiDAR 2023](https://
 documenta tasselli con DTM, DSM e LAS. L'indice da solo lascia da verificare
 accesso, licenza dei file e indipendenza rispetto all'aggiornamento delle
 singole quote CTC.
+
+### Cartografia comunale come riferimento 3D
+
+Il [visualizzatore Bologna3D](https://sitmappe.comune.bologna.it/Bologna3D/)
+espone i volumi della CTC. Il [SIT della Città metropolitana](https://www.cittametropolitana.bo.it/pianificazione/SIT_e_cartografia_interattiva)
+offre cartografia per pianificazione territoriale. I [punti quotati CTC](https://opendata.comune.bologna.it/explore/dataset/carta-tecnica-comunale-punti-quotati/)
+e il DTM sono fonti da confrontare per controllare il terreno. I volumi CTC
+forniscono impronte e quote al piede e in gronda. La scheda del Comune indica
+che gli elaborati delle pratiche edilizie alimentano gli aggiornamenti CTC.
+
+```sh
+python -m benchmarks.bologna_tile snapshot-ctc.json bologna-centro.geojson --tile-id bologna-centro
+```
+
+L'export verifica la coerenza delle tre misure CTC con una tolleranza aritmetica
+di 2 cm e registra l'hash della risposta sorgente. La prova sul campione
+Centro generato nella prima acquisizione ha conservato 100 unità volumetriche
+e il parser World Explorer della PR #54 le ha accettate tutte. Il risultato
+fornisce impronte estrudibili fino alla gronda e altezze relative al terreno.
+La geometria dei tetti, le facciate e il posizionamento altimetrico assoluto
+richiedono fonti e controlli aggiuntivi. L'aritmetica delle quote controlla la
+coerenza interna, mentre il confronto indipendente richiede una filiera di
+misura separata.
+
+Per un secondo comune, [ARPA Piemonte Edifici 3D](https://webgis.arpa.piemonte.it/ags/rest/services/topografia_dati_di_base/Edifici_3D_2017/FeatureServer)
+documenta quote di gronda da DBT comunale per Torino e metodi diversi nel resto
+del territorio regionale. Prima dell'acquisizione verificare licenza,
+anno e semantica dei layer disponibili.
