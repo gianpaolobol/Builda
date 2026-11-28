@@ -11,6 +11,7 @@ python -m builda predict champion.json 2.5 1.0
 python -m builda run terrain --seed 11 --budget 256 --database experiments.sqlite
 python -m benchmarks.compare --database benchmark.sqlite
 python -m builda terrain benchmarks/data/corno-grid-v1.json corno-mesh.json
+python -m builda terrain benchmarks/data/corno-grid-v1.json corno.glb --glb
 python -m builda history --database experiments.sqlite
 python -m builda serve
 ```

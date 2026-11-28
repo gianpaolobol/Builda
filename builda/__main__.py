@@ -16,6 +16,7 @@ from .evolution import STRATEGIES, run
 from .problems import PROBLEM_NAMES, load_problem
 from .program import Program
 from .terrain import terrain_mesh
+from .gltf import terrain_glb
 from .memory import inspect_experiment, list_experiments
 
 DEFAULT_SEED = 42
@@ -66,14 +67,18 @@ def export_program(path: Path, result: dict) -> None:
 
 
 def export_json(path: Path, artifact: dict) -> None:
+    content = (json.dumps(artifact, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    export_bytes(path, content)
+
+
+def export_bytes(path: Path, content: bytes) -> None:
     temporary_path = None
     try:
         with NamedTemporaryFile(
-            mode="w", encoding="utf-8", dir=path.parent, delete=False
+            mode="wb", dir=path.parent, delete=False
         ) as temporary:
             temporary_path = Path(temporary.name)
-            json.dump(artifact, temporary, indent=2, allow_nan=False)
-            temporary.write("\n")
+            temporary.write(content)
         os.link(temporary_path, path)
     finally:
         if temporary_path is not None:
@@ -207,6 +212,7 @@ def main(argv: list[str] | None = None) -> int:
     terrain_parser = commands.add_parser("terrain", help="Convert a projected metre grid to a terrain mesh.")
     terrain_parser.add_argument("grid", type=Path)
     terrain_parser.add_argument("output", type=Path)
+    terrain_parser.add_argument("--glb", action="store_true", help="Export local-coordinate glTF binary.")
     history_parser = commands.add_parser("history", help="List completed and unfinished local experiments.")
     history_parser.add_argument("--database", type=Path, default=DEFAULT_DATABASE)
     history_parser.add_argument("--limit", type=int, default=20)
@@ -237,7 +243,10 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError("Terrain grid exceeds 8 MiB.")
             data = json.loads(payload.decode("utf-8"), object_pairs_hook=unique_keys)
             output = terrain_mesh(data)
-            export_json(args.output, output)
+            if args.glb:
+                export_bytes(args.output, terrain_glb(data))
+            else:
+                export_json(args.output, output)
             print(json.dumps({key: output[key] for key in (
                 "schema", "grid_sha256", "valid_samples", "missing_samples", "minimum_m", "maximum_m"
             )}, allow_nan=False))
