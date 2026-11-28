@@ -15,6 +15,7 @@ from tempfile import NamedTemporaryFile
 from .evolution import STRATEGIES, run
 from .problems import PROBLEM_NAMES, load_problem
 from .program import Program
+from .terrain import terrain_mesh
 
 DEFAULT_SEED = 42
 DEFAULT_BUDGET = 64
@@ -60,13 +61,16 @@ def export_program(path: Path, result: dict) -> None:
     if result["accepted"] is not True:
         raise ValueError("The champion did not meet the acceptance threshold.")
 
+    export_json(path, {"schema": "builda.program.v1", "program": result["champion"]})
+
+
+def export_json(path: Path, artifact: dict) -> None:
     temporary_path = None
     try:
         with NamedTemporaryFile(
             mode="w", encoding="utf-8", dir=path.parent, delete=False
         ) as temporary:
             temporary_path = Path(temporary.name)
-            artifact = {"schema": "builda.program.v1", "program": result["champion"]}
             json.dump(artifact, temporary, indent=2, allow_nan=False)
             temporary.write("\n")
         os.link(temporary_path, path)
@@ -199,10 +203,29 @@ def main(argv: list[str] | None = None) -> int:
     prediction = commands.add_parser("predict", help="Run an exported program on one feature vector.")
     prediction.add_argument("program", type=Path)
     prediction.add_argument("features", type=float, nargs="+")
+    terrain_parser = commands.add_parser("terrain", help="Convert a projected metre grid to a terrain mesh.")
+    terrain_parser.add_argument("grid", type=Path)
+    terrain_parser.add_argument("output", type=Path)
     serve_parser = commands.add_parser("serve", help="Start the loopback-only HTTP API.")
     serve_parser.add_argument("--port", type=int, default=8766)
     serve_parser.add_argument("--database", type=Path, default=DEFAULT_DATABASE)
     args = parser.parse_args(argv)
+
+    if args.command == "terrain":
+        try:
+            with args.grid.open("rb") as stream:
+                payload = stream.read(8 * 1024 * 1024 + 1)
+            if len(payload) > 8 * 1024 * 1024:
+                raise ValueError("Terrain grid exceeds 8 MiB.")
+            data = json.loads(payload.decode("utf-8"), object_pairs_hook=unique_keys)
+            output = terrain_mesh(data)
+            export_json(args.output, output)
+            print(json.dumps({key: output[key] for key in (
+                "schema", "grid_sha256", "valid_samples", "missing_samples", "minimum_m", "maximum_m"
+            )}, allow_nan=False))
+        except (OSError, ValueError, TypeError, RecursionError) as error:
+            parser.exit(1, f"builda: {error}\n")
+        return 0
 
     if args.command == "predict":
         try:
