@@ -24,3 +24,21 @@ indisponibili al primo checkpoint.
 Il primo job Windows ha rilevato un handle SQLite aperto nel test. La correzione
 chiude esplicitamente la connessione dopo la lettura. La
 [matrice delle 100 verifiche](REVIEW_MATRIX.md) registra i controlli previsti.
+
+## Lotto territoriale e regressione robusta
+
+Checkpoint precedente verificato in GitHub a 177ebb7, PR #2. Esteso il mandato
+con docs/TERRITORY_SCOPE.md per orografia, boschi, acque, habitat, micologia,
+flora, fauna, insetti, avifauna e contenuti storici/culturali. Aggiornate le
+istruzioni dell'automazione dedicata conservando il piano completo.
+
+Implementate proposte LAD locali opzionali e confronto sugli stessi sei blocchi
+di sviluppo, con tempo di fitting separato dalla ricerca. MAE 6,380 m contro
+6,292 m precedente. Esito negativo documentato, variante sperimentale. Il test
+finale storico resta escluso da questi comandi. Suite locale 18 test superati.
+Revisione separata della separazione dei dati, del budget e dei limiti numerici.
+
+Recepita la regola del titolare sulle build finali. Workflow Builda ad avvio
+manuale. Questo lotto usa esclusivamente verifiche locali e conserva la
+mancanza di una nuova prova sui tre sistemi. Restano aperti dati indipendenti
+per nuove prove GIS e implementazioni dei livelli naturali e culturali.

@@ -17,3 +17,7 @@ Builda gestisce l'evoluzione dei programmi. Forgia pianifica risorse e incarichi
 Nell'MVP l'evoluzione gira offline. Eventuali proposte AI entrano come dati
 strutturati dopo validazione. Qualunque adozione richiede una prova autonoma
 sulla superficie dell'applicazione consumatrice.
+
+Il [mandato territoriale completo](TERRITORY_SCOPE.md) include componenti
+naturalistiche, biologiche, micologiche, faunistiche, storiche e culturali.
+Prevedere casi urbani, appenninici e alpini e misure per ciascun livello.

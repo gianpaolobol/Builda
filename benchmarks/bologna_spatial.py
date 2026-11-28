@@ -5,10 +5,12 @@ from collections import defaultdict
 from math import hypot
 from pathlib import Path
 from statistics import mean, median
+from time import perf_counter
 import json
 
 from benchmarks.bologna import BUDGET, MINIMUM_GAIN, SEED, load_partition, scores
 from benchmarks.supervised import fit_reference
+from benchmarks.bologna_candidates import generate_candidates
 from builda.contracts import Case, Problem
 from builda.evolution import run
 from builda.program import Program
@@ -27,7 +29,7 @@ def nearest_median(training: tuple[Case, ...], case: Case) -> float:
     return median(neighbour.target for neighbour in neighbours)
 
 
-def diagnose(snapshot: Path, database: Path) -> dict:
+def diagnose(snapshot: Path, database: Path, *, lad_proposals: bool = False) -> dict:
     manifest_sha, blocks = load_partition(snapshot, "development")
     names = tuple(blocks)
     folds = []
@@ -46,7 +48,11 @@ def diagnose(snapshot: Path, database: Path) -> dict:
             f"bologna-development-{evaluation}", 2, baseline,
             (training, tuning, None), MINIMUM_GAIN, manifest_sha,
         )
-        result = run(problem, seed=SEED, budget=BUDGET, database=database)
+        fitting_start = perf_counter()
+        candidates = generate_candidates(training) if lad_proposals else ()
+        fitting_seconds = perf_counter() - fitting_start
+        proposals = tuple(("local.lad", candidate.to_dict()) for candidate in candidates)
+        result = run(problem, seed=SEED, budget=BUDGET, database=database, proposals=proposals)
         errors = scores(Program.from_dict(result["champion"]), cases)
         rows = errors.pop("rows")
 
@@ -64,6 +70,9 @@ def diagnose(snapshot: Path, database: Path) -> dict:
         folds.append({
             "evaluation_block": evaluation, "validation_block": validation,
             "rows": rows, "mae_m": errors, "champion_sha256": result["champion_sha256"],
+            "proposal_count": len(proposals),
+            "proposal_generation_seconds": fitting_seconds,
+            "search_seconds": result["elapsed_seconds"],
         })
         for method, error in errors.items():
             weighted_errors[method] += rows * error
@@ -74,6 +83,7 @@ def diagnose(snapshot: Path, database: Path) -> dict:
         "development_manifest_sha256": manifest_sha,
         "evolution_seed": SEED,
         "evolution_budget": BUDGET,
+        "lad_proposals": lad_proposals,
         "rows": total_rows,
         "weighted_mae_m": {
             method: error / total_rows for method, error in weighted_errors.items()
@@ -86,8 +96,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("development_snapshot", type=Path)
     parser.add_argument("--database", type=Path, required=True)
+    parser.add_argument("--lad-proposals", action="store_true")
     args = parser.parse_args()
-    report = diagnose(args.development_snapshot, args.database)
+    report = diagnose(args.development_snapshot, args.database, lad_proposals=args.lad_proposals)
     print(json.dumps(report, indent=2, allow_nan=False))
 
 
