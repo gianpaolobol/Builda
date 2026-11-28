@@ -1,0 +1,38 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "Objectid": "131298",
+        "Tipo": "1",
+        "D_tipo": "latifoglie",
+        "Essenz": "101",
+        "D_essenz": "faggio",
+        "Shape": "Polygon",
+        "Ty_e": "BSC",
+        "Id_e": "16a90894-f411-4c29-b08d-473857e241e3",
+        "Dt_ini_val": "18/01/2012",
+        "Data_agg": "28/11/2023",
+        "D_TIPO_AGG": "Puntuale",
+        "Dt_pres": "28/11/2023",
+        "St_valid": "0",
+        "St_certif": "0",
+        "Qualita": "00",
+        "Metodo": "2",
+        "D_metodo": "Aggiornamento geometria",
+        "Comp_fonti": "00",
+        "Sez_id_e": "2abaee46-6806-4dce-88ea-d4825a181080",
+        "Tipo_fonte": "DB Uso del Suolo 2003",
+        "Data_da": "01/01/2003",
+        "Data_a": "31/12/2003",
+        "SHAPE.AREA": "10238011,230474",
+        "SHAPE.LEN": "55083,283896",
+        "ID_AGG": "141229",
+        "DT_FIN_VAL": "Null"
+      },
+      "layerName": "BSC_Bosco"
+    }
+  ]
+}

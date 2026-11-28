@@ -16,6 +16,7 @@ from .evolution import STRATEGIES, run
 from .problems import PROBLEM_NAMES, load_problem
 from .program import Program
 from .terrain import terrain_mesh
+from .memory import inspect_experiment, list_experiments
 
 DEFAULT_SEED = 42
 DEFAULT_BUDGET = 64
@@ -206,10 +207,27 @@ def main(argv: list[str] | None = None) -> int:
     terrain_parser = commands.add_parser("terrain", help="Convert a projected metre grid to a terrain mesh.")
     terrain_parser.add_argument("grid", type=Path)
     terrain_parser.add_argument("output", type=Path)
+    history_parser = commands.add_parser("history", help="List completed and unfinished local experiments.")
+    history_parser.add_argument("--database", type=Path, default=DEFAULT_DATABASE)
+    history_parser.add_argument("--limit", type=int, default=20)
+    inspection_parser = commands.add_parser("inspect", help="Read one experiment and its saved attempts.")
+    inspection_parser.add_argument("identifier")
+    inspection_parser.add_argument("--database", type=Path, default=DEFAULT_DATABASE)
     serve_parser = commands.add_parser("serve", help="Start the loopback-only HTTP API.")
     serve_parser.add_argument("--port", type=int, default=8766)
     serve_parser.add_argument("--database", type=Path, default=DEFAULT_DATABASE)
     args = parser.parse_args(argv)
+
+    if args.command in ("history", "inspect"):
+        try:
+            output = (
+                list_experiments(args.database, args.limit) if args.command == "history"
+                else inspect_experiment(args.database, args.identifier)
+            )
+            print(json.dumps(output, allow_nan=False, indent=2))
+        except (OSError, ValueError, sqlite3.Error) as error:
+            parser.exit(1, f"builda: {error}\n")
+        return 0
 
     if args.command == "terrain":
         try:
