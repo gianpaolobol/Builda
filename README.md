@@ -13,6 +13,8 @@ python -m benchmarks.compare --database benchmark.sqlite
 python -m builda terrain benchmarks/data/corno-grid-v1.json corno-mesh.json
 python -m builda terrain benchmarks/data/corno-grid-v1.json corno.glb --glb
 python -m builda natural benchmarks/data/osm/scaffaiolo-source-v1.json scaffaiolo.geojson --tile-id scaffaiolo-natural
+python -m builda natural benchmarks/data/osm/woodland-source-v1.json bosco.geojson --tile-id corno-woodland-v1
+python -m benchmarks.multipolygon_review
 python -m builda history --database experiments.sqlite
 python -m builda serve
 ```

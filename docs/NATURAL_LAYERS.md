@@ -55,14 +55,12 @@ conserva URL e hash della risposta XML e dell'input normalizzato. Account e UID
 dei contributori sono esclusi. Le condizioni sono indicate nella
 [pagina ufficiale](https://www.openstreetmap.org/copyright).
 
-Il convertitore accetta ways chiuse con natural=water, natural=wood oppure
-landuse=forest. Relazioni e ways aperte sono riportate negli scarti. Il
-campione reale contiene un oggetto acqua. Gli elementi del bosco nelle prove
-del convertitore sono sintetici. La copertura dichiarata è closed-way-subset.
-Il primo lotto applicava controlli strutturali e dell'area orientata, estesi
-nel lotto descritto sotto. La verifica topologica completa, i buchi delle relazioni e la suddivisione all'antimeridiano richiedono
-elaborazioni ulteriori. I campi validation e topology_scope delimitano
-la verifica effettuata.
+Il convertitore accetta ways chiuse e relazioni multipolygon complete con
+natural=water, natural=wood oppure landuse=forest. Le ways aperte autonome e
+le relazioni estranee al contratto sono riportate negli scarti. Il primo
+campione reale contiene un oggetto acqua; il successivo lotto boschivo è
+descritto sotto. I campi coverage, validation e topology_scope delimitano la
+verifica effettuata. La suddivisione all'antimeridiano resta aperta.
 
 Questo livello fornisce un contorno cartografico. Data e geometria devono essere
 confrontate con immagini o rilievi per valutare variazioni recenti. Il
@@ -100,13 +98,13 @@ anche per aree che farebbero underflow in float.
 Il tile condivide un limite di 100.000 confronti. Se lo supera l'esportazione
 termina con errore, senza produrre un layer dichiarato verificato. Il valore
 topology_comparisons registra il lavoro effettivo. Il campo topology_verified
-è ora true con topology_scope=each-exterior-ring e validation impostato a
-simple-planar-exterior-rings. I vecchi snapshot mantengono il proprio stato.
+è true con topology_scope=each-exterior-ring e validation impostato a
+simple-planar-exterior-rings per i tile con sole ways. I vecchi snapshot mantengono il proprio stato.
 
 Il campione reale Scaffaiolo richiede 47 confronti e conserva lo stesso hash
-delle feature e tutte le 26 coordinate. Il controllo non verifica relazioni
-fra poligoni diversi, connessioni idrografiche, buchi e relazioni OSM escluse.
-Per questi casi l'ambito rimane esplicitamente aperto nel contratto territoriale.
+delle feature e tutte le 26 coordinate. Questo lotto storico copre i contorni esterni. Il successivo estende il
+controllo ai fori delle relazioni supportate. Sovrapposizioni fra feature e
+connessioni idrografiche rimangono aperte.
 
 Replica della revisione: `python -m benchmarks.topology_review`. Lo script
 usa seed 28112026 e oracoli esaustivi con Fraction indipendenti dai predicati
@@ -115,3 +113,53 @@ I campioni sintetici controllano regressioni algoritmiche; non sono un nuovo
 holdout geografico. La capacità osservata arriva a 40.000 vertici nel caso
 registrato. Il caso da 65.000 vertici è valido ma viene respinto al budget,
 quindi il limite di coordinate non garantisce l'accettazione topologica.
+
+## Bosco reale e relazioni con fori
+
+L'API map ufficiale ha fornito un secondo campione nell'area Corno alle Scale:
+[richiesta](https://api.openstreetmap.org/api/0.6/map?bbox=10.811,44.130,10.825,44.142).
+Sei ways classificate landuse=forest, 158 coordinate complessive. Lo snapshot
+normalizzato e la ricevuta sono in benchmarks/data/osm/woodland-source-v1.json
+e woodland-receipt-v1.json. Acquisizione 28 novembre 2026 alle 21:59:43 UTC;
+modifiche cartografiche 2013 e 2017. Fonte OSM, ODbL 1.0, accuratezza spaziale
+e copertura attuale non verificate. La selezione può includere contorni estesi
+oltre la bbox e non è ritagliata. Le relazioni forestali del payload sono
+escluse da questo campione: la loro completezza non è stata verificata.
+
+```sh
+python -m builda natural benchmarks/data/osm/woodland-source-v1.json bosco.geojson --tile-id corno-woodland-v1
+python -m benchmarks.multipolygon_review
+```
+
+Il normalizzatore offline originale benchmarks/osm_snapshot.py conserva solo
+nodi/way necessari e tag ammessi, con riferimenti, versioni e date; esclude
+account e UID. Rifiuta dichiarazioni XML DTD/entity, codifiche con NUL e input
+oltre 16 MiB. Lo snapshot normalizzato consente la replica downstream; la
+risposta XML grezza non è archiviata nel repository. La ricevuta conserva il
+suo hash e dichiara questa limitazione.
+
+Il convertitore delle relazioni accetta soltanto membri way con ruoli espliciti
+outer/inner e geometrie/versioni/date complete. Ricompone frammenti usando gli
+ID dei nodi quando tutti i membri li espongono; in assenza di tali ID usa
+coordinate esatte e lo dichiara come assembly_mode. Modalità miste, catene
+incomplete o ambigue e fonti duplicate discordanti causano errore. Una way consumata è soppressa come superficie autonoma solo quando tutte
+le relazioni che la usano hanno la sua stessa classe. Classi diverse e
+consumatori misti conservano la way: per esempio un lago interno a un bosco
+rimane una feature acqua, oltre al foro nella feature bosco.
+
+Ogni foro deve essere strettamente contenuto in un solo contorno esterno;
+contatti, incroci, fori annidati e outer annidati sono esclusi dal subset.
+Intersezioni e point-in-ring condividono il budget di 100.000 confronti.
+Il limite totale è 65.536 coordinate grezze, 2.048 elementi e 2.048 membership.
+I tile con relazioni espongono topology_scope=each-feature-polygon e
+validation=simple-planar-polygons-with-disjoint-holes. Non sono supportate
+relazioni annidate, isole dentro fori o verifiche topologiche fra feature.
+
+Il bosco reale è stato importato e disegnato in Cesium come sei poligoni, con
+352 confronti. I test separati su fixture sintetiche coprono ricomposizione,
+MultiPolygon e fori; non rappresentano relazioni OSM reali acquisite. Il browser
+confronta connettività e coordinate dei segmenti a sette decimali in gradi.
+La fixture di rendering verifica anche pixel vuoti nel foro, verdi nel bosco
+e blu nell'acqua. Non misura accuratezza cartografica, altezza degli alberi o
+presenza biologica. Collegamento al DEM, quote d'acqua e consumer World Explorer
+restano aperti. Ricevuta del lotto in benchmarks/results/natural-multipolygon-v1.json.

@@ -1,0 +1,271 @@
+{
+  "schema": "builda.multipolygon-review.v1",
+  "seed": 28112027,
+  "python": "3.12.14",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "source_hashes": {
+    "builda/geometry.py": "709478d69a3766f8e0f082b60274c0a506fed1a3b077734da0c54d6e3c66cc33",
+    "builda/osm_relations.py": "aff71980d7bfa5606ae99ea9b2f41049b233d42116b0462397eb2cea096f280f",
+    "builda/natural.py": "34bb0c7e964e6405796f473f033a6777c5f2c65cf391fed79b2a465c2087246c"
+  },
+  "rectangles": {
+    "cases": 1500,
+    "oracle_accepted": 654,
+    "false_accepts": 0,
+    "false_rejects": 0,
+    "max_comparisons_observed": 552
+  },
+  "budgets": {
+    "required_comparisons": 22,
+    "probes": [
+      {
+        "budget": 0,
+        "accepted": false,
+        "result": "Natural topology comparison budget exceeded.",
+        "passed": true
+      },
+      {
+        "budget": 21,
+        "accepted": false,
+        "result": "Natural topology comparison budget exceeded.",
+        "passed": true
+      },
+      {
+        "budget": 22,
+        "accepted": true,
+        "result": 22,
+        "passed": true
+      },
+      {
+        "budget": 23,
+        "accepted": true,
+        "result": 22,
+        "passed": true
+      }
+    ]
+  },
+  "relations": [
+    {
+      "case": "complete_node_chain",
+      "accepted": true,
+      "expected": true,
+      "result": {
+        "polygons": 1,
+        "holes": 1,
+        "consumed": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "joining": "osm-node-id",
+        "comparisons": 22
+      },
+      "passed": true
+    },
+    {
+      "case": "coordinate_fallback",
+      "accepted": true,
+      "expected": true,
+      "result": {
+        "polygons": 1,
+        "holes": 1,
+        "consumed": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "joining": "exact-coordinate",
+        "comparisons": 22
+      },
+      "passed": true
+    },
+    {
+      "case": "complete_inline",
+      "accepted": true,
+      "expected": true,
+      "result": {
+        "polygons": 1,
+        "holes": 1,
+        "consumed": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "joining": "osm-node-id",
+        "comparisons": 22
+      },
+      "passed": true
+    },
+    {
+      "case": "duplicate_member",
+      "accepted": false,
+      "expected": false,
+      "result": "Duplicate multipolygon way member.",
+      "passed": true
+    },
+    {
+      "case": "nested_relation",
+      "accepted": false,
+      "expected": false,
+      "result": "Only way members with explicit outer/inner roles are supported.",
+      "passed": true
+    },
+    {
+      "case": "unspecified_role",
+      "accepted": false,
+      "expected": false,
+      "result": "Only way members with explicit outer/inner roles are supported.",
+      "passed": true
+    },
+    {
+      "case": "missing_member_source",
+      "accepted": false,
+      "expected": false,
+      "result": "Multipolygon way members require source versions.",
+      "passed": true
+    },
+    {
+      "case": "unversioned_source",
+      "accepted": false,
+      "expected": false,
+      "result": "Multipolygon way members require source versions.",
+      "passed": true
+    },
+    {
+      "case": "undated_source",
+      "accepted": false,
+      "expected": false,
+      "result": "Expected a short non-empty tile string.",
+      "passed": true
+    },
+    {
+      "case": "mixed_identity_modes",
+      "accepted": false,
+      "expected": false,
+      "result": "Mixed node-identity and coordinate-only memberships are unsupported.",
+      "passed": true
+    },
+    {
+      "case": "conflicting_node_position",
+      "accepted": false,
+      "expected": false,
+      "result": "One OSM node has conflicting coordinates.",
+      "passed": true
+    },
+    {
+      "case": "broken_open_chain",
+      "accepted": false,
+      "expected": false,
+      "result": "Multipolygon boundary is incomplete or has ambiguous endpoints.",
+      "passed": true
+    },
+    {
+      "case": "unmatched_node_identity",
+      "accepted": false,
+      "expected": false,
+      "result": "Multipolygon boundary is incomplete or has ambiguous endpoints.",
+      "passed": true
+    },
+    {
+      "case": "source_positions_ceiling",
+      "accepted": false,
+      "expected": false,
+      "result": "Multipolygon member position limit exceeded or geometry missing.",
+      "passed": true
+    },
+    {
+      "case": "membership_ceiling",
+      "accepted": false,
+      "expected": false,
+      "result": "Multipolygon requires a bounded member list.",
+      "passed": true
+    }
+  ],
+  "importer": [
+    {
+      "case": "complete_relation_no_duplicate_members",
+      "passed": true
+    },
+    {
+      "case": "water_in_woodland_hole_is_preserved",
+      "features": [
+        [
+          "way/5",
+          "water"
+        ],
+        [
+          "relation/99",
+          "woodland"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "case": "conflicting_inline_version",
+      "accepted": false,
+      "reason": "Inline and snapshot member provenance disagree.",
+      "passed": true
+    },
+    {
+      "case": "conflicting_inline_timestamp",
+      "accepted": false,
+      "reason": "Inline and snapshot member provenance disagree.",
+      "passed": true
+    },
+    {
+      "case": "conflicting_inline_nodes",
+      "accepted": false,
+      "reason": "Inline and snapshot member provenance disagree.",
+      "passed": true
+    },
+    {
+      "case": "expanded_reference_position_limit",
+      "accepted": false,
+      "reason": "Multipolygon member position limit exceeded or geometry missing.",
+      "passed": true
+    },
+    {
+      "case": "shared_relation_topology_budget",
+      "budget": 21,
+      "accepted": false,
+      "result": "Natural topology comparison budget exceeded.",
+      "passed": true
+    },
+    {
+      "case": "shared_relation_topology_budget",
+      "budget": 22,
+      "accepted": true,
+      "result": 22,
+      "passed": true
+    }
+  ],
+  "woodland": {
+    "snapshot_sha256": "f017ef8bbc26cf79073c07a718b15791bb4f6ee14ffb15e17870c3178257400e",
+    "matches_source_receipt": true,
+    "features": 6,
+    "positions": 158,
+    "topology_comparisons": 352,
+    "content_sha256": "82b3961de384b8519a5b6cdc287db2f5261d2bbfd3ab16b3a4c49b0f27bc9443",
+    "source_coordinates_preserved": true,
+    "source_edit_dates": [
+      "2013-01-09T10:37:12Z",
+      "2017-09-13T11:49:24Z",
+      "2017-09-13T16:51:14Z",
+      "2017-09-13T16:58:49Z",
+      "2017-11-21T10:57:39Z",
+      "2017-11-21T10:57:41Z"
+    ],
+    "species_or_current_cover_verified": false,
+    "passed": true
+  },
+  "scope": "Independent exact rectangle oracle for per-feature planar polygons and holes.",
+  "timing_gate": false,
+  "passed": true,
+  "elapsed_seconds": 0.11397174099693075
+}

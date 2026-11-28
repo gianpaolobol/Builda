@@ -1,0 +1,151 @@
+{
+  "type": "FeatureCollection",
+  "schema": "builda.natural-tile.v1",
+  "tile_id": "synthetic-holes",
+  "coverage": "synthetic-regression",
+  "attribution": "Builda synthetic geometry fixture",
+  "license": "Proprietary",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "synthetic-woodland",
+      "properties": {
+        "layer": "woodland",
+        "geometry_kind": "synthetic"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                11,
+                44
+              ],
+              [
+                11.01,
+                44
+              ],
+              [
+                11.01,
+                44.01
+              ],
+              [
+                11,
+                44.01
+              ],
+              [
+                11,
+                44
+              ]
+            ],
+            [
+              [
+                11.003,
+                44.003
+              ],
+              [
+                11.003,
+                44.007
+              ],
+              [
+                11.007,
+                44.007
+              ],
+              [
+                11.007,
+                44.003
+              ],
+              [
+                11.003,
+                44.003
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                11.013,
+                44.009
+              ],
+              [
+                11.019,
+                44.009
+              ],
+              [
+                11.019,
+                44.015
+              ],
+              [
+                11.013,
+                44.015
+              ],
+              [
+                11.013,
+                44.009
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic-water",
+      "properties": {
+        "layer": "water",
+        "geometry_kind": "synthetic"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.02,
+              44
+            ],
+            [
+              11.026,
+              44
+            ],
+            [
+              11.026,
+              44.006
+            ],
+            [
+              11.02,
+              44.006
+            ],
+            [
+              11.02,
+              44
+            ]
+          ]
+        ]
+      }
+    }
+  ],
+  "render_probes": [
+    {
+      "coordinate": [
+        11.005,
+        44.005
+      ],
+      "layer": "background"
+    },
+    {
+      "coordinate": [
+        11.0015,
+        44.0015
+      ],
+      "layer": "woodland"
+    },
+    {
+      "coordinate": [
+        11.023,
+        44.003
+      ],
+      "layer": "water"
+    }
+  ]
+}

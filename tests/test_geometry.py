@@ -39,3 +39,21 @@ class GeometryTests(unittest.TestCase):
         self.assertEqual(ring_orientation(ring), 1)
         self.assertEqual(ring_orientation(list(reversed(ring))), -1)
         self.assertGreater(validate_simple_ring(ring, 100), 0)
+
+    def test_polygon_holes_are_assigned_to_disjoint_outers(self):
+        from builda.geometry import validate_polygon_rings
+        outer = [[0, 0], [4, 0], [4, 4], [0, 4], [0, 0]]
+        far = [[10, 0], [14, 0], [14, 4], [10, 4], [10, 0]]
+        hole = [[11, 1], [12, 1], [12, 2], [11, 2], [11, 1]]
+        polygons, used = validate_polygon_rings([outer, far], [hole], 1000)
+        self.assertEqual(polygons, [[outer], [far, hole]])
+        with self.assertRaisesRegex(ValueError, "budget"):
+            validate_polygon_rings([outer, far], [hole], used - 1)
+
+    def test_polygon_holes_cannot_cross_each_other(self):
+        from builda.geometry import validate_polygon_rings
+        outer = [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]
+        first = [[1, 1], [4, 1], [4, 4], [1, 4], [1, 1]]
+        second = [[3, 3], [5, 3], [5, 5], [3, 5], [3, 3]]
+        with self.assertRaisesRegex(ValueError, "cross or touch"):
+            validate_polygon_rings([outer], [first, second], 1000)
