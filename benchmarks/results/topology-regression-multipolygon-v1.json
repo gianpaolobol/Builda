@@ -1,0 +1,163 @@
+{
+  "schema": "builda.topology-review.v1",
+  "seed": 28112026,
+  "python": "3.12.14",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "geometry_source_sha256": "709478d69a3766f8e0f082b60274c0a506fed1a3b077734da0c54d6e3c66cc33",
+  "comparison_budget": 100000,
+  "rings": {
+    "cases": 3000,
+    "oracle_accepted": 954,
+    "false_accepts": 0,
+    "false_rejects": 0
+  },
+  "orientations": {
+    "cases": 5000,
+    "mismatches": 0
+  },
+  "areas": {
+    "cases": 7000,
+    "slender_underflow_cases": 2000,
+    "mismatches": 0
+  },
+  "edge_cases": [
+    {
+      "case": "adjacent_overlap",
+      "oracle_accepted": false,
+      "production_accepted": false,
+      "passed": true
+    },
+    {
+      "case": "interior_repeat",
+      "oracle_accepted": false,
+      "production_accepted": false,
+      "passed": true
+    },
+    {
+      "case": "nonadjacent_touch",
+      "oracle_accepted": false,
+      "production_accepted": false,
+      "passed": true
+    },
+    {
+      "case": "crossing",
+      "oracle_accepted": false,
+      "production_accepted": false,
+      "passed": true
+    },
+    {
+      "case": "zero_area",
+      "oracle_accepted": false,
+      "production_accepted": false,
+      "passed": true
+    }
+  ],
+  "budgets": {
+    "rectangle_comparisons": 5,
+    "ring": [
+      {
+        "budget": 0,
+        "accepted": false,
+        "result": "Natural topology comparison budget exceeded.",
+        "passed": true
+      },
+      {
+        "budget": 1,
+        "accepted": false,
+        "result": "Natural topology comparison budget exceeded.",
+        "passed": true
+      },
+      {
+        "budget": 2,
+        "accepted": false,
+        "result": "Natural topology comparison budget exceeded.",
+        "passed": true
+      },
+      {
+        "budget": 3,
+        "accepted": false,
+        "result": "Natural topology comparison budget exceeded.",
+        "passed": true
+      },
+      {
+        "budget": 4,
+        "accepted": false,
+        "result": "Natural topology comparison budget exceeded.",
+        "passed": true
+      },
+      {
+        "budget": 5,
+        "accepted": true,
+        "result": 5,
+        "passed": true
+      },
+      {
+        "budget": 6,
+        "accepted": true,
+        "result": 5,
+        "passed": true
+      }
+    ],
+    "shared_tile": [
+      {
+        "budget": 9,
+        "accepted": false,
+        "result": "Natural topology comparison budget exceeded.",
+        "passed": true
+      },
+      {
+        "budget": 10,
+        "accepted": true,
+        "result": 10,
+        "passed": true
+      },
+      {
+        "budget": 11,
+        "accepted": true,
+        "result": 10,
+        "passed": true
+      }
+    ]
+  },
+  "capacity": [
+    {
+      "vertices": 1000,
+      "accepted": true,
+      "result": 2098,
+      "seconds": 0.0010938519990304485,
+      "passed": true
+    },
+    {
+      "vertices": 10000,
+      "accepted": true,
+      "result": 20915,
+      "seconds": 0.01087721699877875,
+      "passed": true
+    },
+    {
+      "vertices": 40000,
+      "accepted": true,
+      "result": 83656,
+      "seconds": 0.050653096004680265,
+      "passed": true
+    },
+    {
+      "vertices": 65000,
+      "accepted": false,
+      "result": "Natural topology comparison budget exceeded.",
+      "seconds": 0.07561268299468793,
+      "passed": true
+    }
+  ],
+  "scaffaiolo": {
+    "content_sha256": "e438578d1c6ce208ab7133be89a85cc6be50049280edf770650933513b8b793a",
+    "matches_pre_topology_receipt": true,
+    "features": 1,
+    "positions": 26,
+    "topology_comparisons": 47
+  },
+  "scope": "simple planar exterior rings; no inter-feature or hole topology",
+  "timing_gate": false,
+  "passed": true,
+  "elapsed_seconds": 1.742708356003277
+}

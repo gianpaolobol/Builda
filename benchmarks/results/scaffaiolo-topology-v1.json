@@ -1,0 +1,53 @@
+{
+  "schema": "builda.topology-verification.v1",
+  "date": "2026-11-28",
+  "parent_git_sha": "65bbddb76403f2af35c6a9d20fd889d47c15ceae",
+  "source_hashes": {
+    "builda/geometry.py": "a721f30737df5be2791647fb33edec73ac7dd0edc7a8b9e18073f9f510cb3b7d",
+    "builda/natural.py": "3d445b382f5cd753932f223feae6eedddce35eab83116211ac9aad6f9f2603bd",
+    "tests/test_geometry.py": "01291030649734cd8222c947a7149fc524ca955890102c6d957469014ff84aab",
+    "tests/test_natural.py": "e7aa8af366d5a236098aed2d3e93ebe8bcea99e24fc64a7e56fb8142e4bf5fe8",
+    "benchmarks/topology_review.py": "e9d7e51881bfb92c8c920d6027427ac0288d44b263b65081d5642650a8035848"
+  },
+  "input": "benchmarks/data/osm/scaffaiolo-source-v1.json",
+  "input_sha256": "0b04c61efadc1166454213deb62f965ada31cab24006d6cde9a397d45f48e7e0",
+  "command": "python -m builda natural benchmarks/data/osm/scaffaiolo-source-v1.json OUTPUT.geojson --tile-id scaffaiolo-v1",
+  "output_sha256": "029c008708b1becf8e1017debfedf36d1e378ed3b1ea0f350b6eb2392df3ea0d",
+  "features_sha256": "e438578d1c6ce208ab7133be89a85cc6be50049280edf770650933513b8b793a",
+  "features": 1,
+  "positions": 26,
+  "topology_comparisons": 47,
+  "topology_scope": "each-exterior-ring",
+  "comparison_budget": 100000,
+  "features_equal_to_prior_export": true,
+  "local_tests": {
+    "command": "python -m unittest discover -s tests -v",
+    "passed": 44
+  },
+  "environment": {
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41"
+  },
+  "independent_review": {
+    "reviewer": "/root/review_topology",
+    "role": "independent geometry and resource reviewer",
+    "blocking_findings": 0,
+    "rings_against_exact_exhaustive_oracle": 3000,
+    "orientation_cases_against_fraction": 5000,
+    "ring_area_cases_against_fraction": 7000,
+    "discrepancies": 0,
+    "production_source_modifications": false,
+    "replay_command": "python -m benchmarks.topology_review",
+    "replay_receipt": "benchmarks/results/topology-review-v1.json"
+  },
+  "limitations": [
+    "Planar validation of each exterior ring only.",
+    "OSM multipolygon relations and holes excluded.",
+    "Inter-feature overlaps and hydrological connectivity unverified.",
+    "A valid input may be rejected when comparison budget is exceeded.",
+    "Source map semantics and current water level unverified.",
+    "No new independent Bologna accuracy result."
+  ],
+  "build_or_ci_started": false,
+  "paid_provider_calls": 0
+}

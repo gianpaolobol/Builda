@@ -1,0 +1,153 @@
+{
+  "generator": "Builda SYNTHETIC OSM-shaped regression fixture; IDs and map edit dates are invented, not OSM records",
+  "acquired_at": "2026-11-28T00:00:00Z",
+  "elements": [
+    {
+      "type": "way",
+      "id": 1,
+      "version": 1,
+      "timestamp": "2026-11-28T00:00:00Z",
+      "tags": {},
+      "geometry": [
+        {
+          "lon": 11,
+          "lat": 44
+        },
+        {
+          "lon": 11.01,
+          "lat": 44
+        },
+        {
+          "lon": 11.01,
+          "lat": 44.01
+        },
+        {
+          "lon": 11,
+          "lat": 44.01
+        },
+        {
+          "lon": 11,
+          "lat": 44
+        }
+      ]
+    },
+    {
+      "type": "way",
+      "id": 2,
+      "version": 1,
+      "timestamp": "2026-11-28T00:00:00Z",
+      "tags": {
+        "natural": "water"
+      },
+      "geometry": [
+        {
+          "lon": 11.003,
+          "lat": 44.003
+        },
+        {
+          "lon": 11.003,
+          "lat": 44.007
+        },
+        {
+          "lon": 11.007,
+          "lat": 44.007
+        },
+        {
+          "lon": 11.007,
+          "lat": 44.003
+        },
+        {
+          "lon": 11.003,
+          "lat": 44.003
+        }
+      ]
+    },
+    {
+      "type": "way",
+      "id": 3,
+      "version": 1,
+      "timestamp": "2026-11-28T00:00:00Z",
+      "tags": {},
+      "geometry": [
+        {
+          "lon": 11.013,
+          "lat": 44.009
+        },
+        {
+          "lon": 11.019,
+          "lat": 44.009
+        },
+        {
+          "lon": 11.019,
+          "lat": 44.015
+        },
+        {
+          "lon": 11.013,
+          "lat": 44.015
+        },
+        {
+          "lon": 11.013,
+          "lat": 44.009
+        }
+      ]
+    },
+    {
+      "type": "way",
+      "id": 4,
+      "version": 1,
+      "timestamp": "2026-11-28T00:00:00Z",
+      "tags": {
+        "natural": "water"
+      },
+      "geometry": [
+        {
+          "lon": 11.02,
+          "lat": 44
+        },
+        {
+          "lon": 11.026,
+          "lat": 44
+        },
+        {
+          "lon": 11.026,
+          "lat": 44.006
+        },
+        {
+          "lon": 11.02,
+          "lat": 44.006
+        },
+        {
+          "lon": 11.02,
+          "lat": 44
+        }
+      ]
+    },
+    {
+      "type": "relation",
+      "id": 100,
+      "version": 1,
+      "timestamp": "2026-11-28T00:00:00Z",
+      "tags": {
+        "type": "multipolygon",
+        "landuse": "forest"
+      },
+      "members": [
+        {
+          "type": "way",
+          "ref": 1,
+          "role": "outer"
+        },
+        {
+          "type": "way",
+          "ref": 2,
+          "role": "inner"
+        },
+        {
+          "type": "way",
+          "ref": 3,
+          "role": "outer"
+        }
+      ]
+    }
+  ]
+}

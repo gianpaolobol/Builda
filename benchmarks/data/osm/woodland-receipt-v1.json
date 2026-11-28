@@ -1,0 +1,78 @@
+{
+  "schema": "builda.osm-source-probe.v1",
+  "status": "snapshot_acquired",
+  "source": "https://api.openstreetmap.org/api/0.6/map?bbox=10.811,44.130,10.825,44.142",
+  "requested_bbox_wgs84": [
+    10.811,
+    44.13,
+    10.825,
+    44.142
+  ],
+  "acquired_at": "2026-11-28T21:59:43.532461+00:00",
+  "acquisition_timestamp_basis": "Local UTC file-write completion immediately after response read.",
+  "http_date": "Sat, 28 Nov 2026 21:59:43 GMT",
+  "source_payload_sha256": "42cf887e6d5b187296d73d833f47f593a9585bd334496e6996f6fbcc9fb4dd97",
+  "source_bytes": 981862,
+  "snapshot_file": "benchmarks/data/osm/woodland-source-v1.json",
+  "snapshot_sha256": "f017ef8bbc26cf79073c07a718b15791bb4f6ee14ffb15e17870c3178257400e",
+  "snapshot_bytes": 17053,
+  "license": "ODbL-1.0",
+  "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": "© OpenStreetMap contributors",
+  "copyright_url": "https://www.openstreetmap.org/copyright",
+  "license_verified_at": "2026-11-28",
+  "closed_ways": 6,
+  "positions": 158,
+  "ids": [
+    200263474,
+    524386169,
+    524386170,
+    524386172,
+    524386173,
+    524449725
+  ],
+  "source_versions": {
+    "200263474": 1,
+    "524386169": 2,
+    "524386170": 2,
+    "524386172": 2,
+    "524386173": 1,
+    "524449725": 2
+  },
+  "source_updated_at": {
+    "200263474": "2013-01-09T10:37:12Z",
+    "524386169": "2017-11-21T10:57:41Z",
+    "524386170": "2017-09-13T16:51:14Z",
+    "524386172": "2017-11-21T10:57:39Z",
+    "524386173": "2017-09-13T11:49:24Z",
+    "524449725": "2017-09-13T16:58:49Z"
+  },
+  "data_timestamp": null,
+  "field_observation_date": null,
+  "source_tags": {
+    "landuse": "forest"
+  },
+  "semantic_kind": "source-reported",
+  "geometry_kind": "derived",
+  "coverage": "complete-closed-ways-selected-from-bounded-map-response",
+  "skipped_supported_ways": [],
+  "excluded_relations": 13,
+  "transformation": "Resolve complete closed woodland ways from XML node references; retain original node IDs, geometry, source versions/timestamps and whitelisted natural tags; exclude relations, unrelated objects, changesets, contributor account names and IDs. Geometry not clipped to request bbox.",
+  "replay_command": "python -m benchmarks.osm_snapshot SOURCE.xml OUTPUT.json --acquired-at 2026-11-28T21:59:43.532461+00:00 --source-url \"https://api.openstreetmap.org/api/0.6/map?bbox=10.811,44.130,10.825,44.142\" --layer woodland",
+  "replay_requires_raw_source": true,
+  "raw_source_retained_in_repository": false,
+  "limitations": [
+    "Closed ways only; map response contains a forest relation whose geometry and holes are excluded.",
+    "Selection is based on the bounded map response and may include ways extending beyond the request bbox.",
+    "OSM source dates are map edit dates from 2013/2017, not present-day field observations.",
+    "No species presence, forest height, current cover or taxonomic composition independently verified.",
+    "No independent geographic accuracy benchmark performed."
+  ],
+  "attempts": [
+    {
+      "source": "https://api.openstreetmap.org/api/0.6/map?bbox=10.811,44.130,10.825,44.142",
+      "outcome": "HTTP 200",
+      "bytes": 981862
+    }
+  ]
+}

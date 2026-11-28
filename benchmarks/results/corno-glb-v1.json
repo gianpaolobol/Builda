@@ -1,0 +1,41 @@
+{
+  "schema": "builda.glb-verification.v1",
+  "date": "2026-11-28",
+  "input": "benchmarks/data/corno-grid-v1.json",
+  "grid_sha256": "d10d30d09fd434a3480b284d58f72cddaed184a84cead680a367b799f23ae5c8",
+  "glb_sha256": "39fd84bc4f997c5c225953e853145cb69d2e77dc3759ae1ed8b582dd1705dbfe",
+  "glb_bytes": 49252,
+  "vertices": 1024,
+  "triangles": 1922,
+  "local_axes": [
+    "east",
+    "up",
+    "south"
+  ],
+  "reconstructed_source_max_error_m": 0.0,
+  "independent_structural_review": true,
+  "local_tests": 31,
+  "maximum_normal_unit_length_error": 3.7e-08,
+  "limitations": [
+    "vertical datum unverified",
+    "global placement unverified",
+    "float32 quantization on other data needs measurement"
+  ],
+  "browser_check": {
+    "cesiumVersion": "1.127",
+    "ready": true,
+    "radius": 120.36979102172984,
+    "greenPixels": 40724,
+    "playwright_version": "1.55.0",
+    "local_frame_only": true
+  },
+  "official_khronos_validator": "pending",
+  "maximum_grid_smoke": {
+    "vertices": 66049,
+    "triangles": 131072,
+    "bytes": 3159644,
+    "elapsed_seconds": 0.457,
+    "process_peak_rss_kib": 89740
+  },
+  "random_masked_grid_checks": 30
+}

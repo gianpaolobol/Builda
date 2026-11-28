@@ -1,0 +1,35 @@
+{
+  "schema": "builda.osm-source-probe.v1",
+  "status": "snapshot_acquired",
+  "source": "https://api.openstreetmap.org/api/0.6/map?bbox=10.805,44.116,10.811,44.121",
+  "acquired_at": "2026-11-28T20:45:29.996017+00:00",
+  "http_date": "Sat, 28 Nov 2026 20:45:29 GMT",
+  "source_payload_sha256": "5d474a62f358bc54c3503613f5f458248c8b68c618e25d0e8c5d996f3c61f8b1",
+  "source_bytes": 1016071,
+  "snapshot_sha256": "7a741321db5e34797b9018d34d5cc2cb144d8b8d41401038198291a7c944edc8",
+  "snapshot_bytes": 2982,
+  "license": "ODbL-1.0",
+  "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": "© OpenStreetMap contributors",
+  "copyright_url": "https://www.openstreetmap.org/copyright",
+  "closed_ways": 1,
+  "ids": [
+    39611430
+  ],
+  "transformation": "XML nodes/way references resolved to normalized JSON. Contributor usernames/UIDs omitted. Only closed fully-resolved natural=water/wood or landuse=forest ways retained.",
+  "limitations": "Small bounded map request. Multipolygon relation topology not reconstructed. Tags and timestamps are map metadata rather than physical survey observations. Exact coastline/current water level and ecological presence unverified.",
+  "previous_attempts": [
+    {
+      "source": "https://overpass-api.de/api/interpreter",
+      "outcome": "HTTP 502 Bad Gateway",
+      "scope": "water/wood/forest ways in 44.10,10.79,44.15,10.86"
+    },
+    {
+      "source": "https://overpass.kumi.systems/api/interpreter",
+      "outcome": "40s read timeout",
+      "scope": "water ways in 44.11,10.80,44.125,10.82"
+    }
+  ],
+  "adapter_input_sha256": "0b04c61efadc1166454213deb62f965ada31cab24006d6cde9a397d45f48e7e0",
+  "adapter_input_file": "benchmarks/data/osm/scaffaiolo-source-v1.json"
+}
