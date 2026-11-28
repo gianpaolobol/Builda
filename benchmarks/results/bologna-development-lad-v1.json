@@ -1,0 +1,127 @@
+{
+  "protocol": "bologna-ctc-development-spatial-v1",
+  "development_manifest_sha256": "777f2a3bf0ba11b115b3cd89ccad66e53c04fcef9b4d6b260340cf731c628a8b",
+  "evolution_seed": 42,
+  "evolution_budget": 256,
+  "lad_proposals": true,
+  "rows": 559,
+  "weighted_mae_m": {
+    "constant_mae_m": 6.246386404293382,
+    "area_rule_mae_m": 5.621673812477969,
+    "builda_mae_m": 6.379712137166728,
+    "affine_mae_m": 6.500357196819433,
+    "affine_threshold_mae_m": 6.475465806204016,
+    "training_median_mae_m": 5.651305903398926,
+    "nearest_median_mae_m": 6.162665474060823
+  },
+  "folds": [
+    {
+      "evaluation_block": "borgo-panigale",
+      "validation_block": "barca",
+      "rows": 86,
+      "mae_m": {
+        "constant_mae_m": 5.327906976744186,
+        "area_rule_mae_m": 3.57717667636269,
+        "builda_mae_m": 5.327906976744186,
+        "affine_mae_m": 5.327906976744186,
+        "affine_threshold_mae_m": 5.327906976744186,
+        "training_median_mae_m": 3.772093023255814,
+        "nearest_median_mae_m": 3.586046511627907
+      },
+      "champion_sha256": "3d994848f7c7ffef7fd747e1fff70f85c349bfa988e049ef0acb663eedeb2348",
+      "proposal_count": 8,
+      "proposal_generation_seconds": 0.0321539849974215,
+      "search_seconds": 0.13580241199815646
+    },
+    {
+      "evaluation_block": "barca",
+      "validation_block": "santa-viola",
+      "rows": 98,
+      "mae_m": {
+        "constant_mae_m": 8.663571428571428,
+        "area_rule_mae_m": 9.961816419641817,
+        "builda_mae_m": 10.15031439003595,
+        "affine_mae_m": 9.430228857211846,
+        "affine_threshold_mae_m": 9.42540803227064,
+        "training_median_mae_m": 10.042142857142856,
+        "nearest_median_mae_m": 9.774795918367348
+      },
+      "champion_sha256": "bfcf84af37e48937599b03c5e89f81955f2280437d3374c098e184885b9292df",
+      "proposal_count": 6,
+      "proposal_generation_seconds": 0.01526602200101479,
+      "search_seconds": 0.13450091300182976
+    },
+    {
+      "evaluation_block": "santa-viola",
+      "validation_block": "porto",
+      "rows": 96,
+      "mae_m": {
+        "constant_mae_m": 5.252083333333333,
+        "area_rule_mae_m": 3.3992130034001264,
+        "builda_mae_m": 3.7020833333333334,
+        "affine_mae_m": 4.981016957935473,
+        "affine_threshold_mae_m": 4.981016957935473,
+        "training_median_mae_m": 3.7020833333333334,
+        "nearest_median_mae_m": 4.65
+      },
+      "champion_sha256": "5df4dd9cdb850dc812d5c69858538238dff26173567e4b21a62e0bbffc76546b",
+      "proposal_count": 7,
+      "proposal_generation_seconds": 0.04212866800298798,
+      "search_seconds": 0.12763621599879116
+    },
+    {
+      "evaluation_block": "porto",
+      "validation_block": "centro",
+      "rows": 89,
+      "mae_m": {
+        "constant_mae_m": 6.057303370786517,
+        "area_rule_mae_m": 5.450238199940498,
+        "builda_mae_m": 6.057303370786517,
+        "affine_mae_m": 6.057303370786517,
+        "affine_threshold_mae_m": 6.057303370786517,
+        "training_median_mae_m": 3.9095505617977526,
+        "nearest_median_mae_m": 4.095505617977528
+      },
+      "champion_sha256": "3d994848f7c7ffef7fd747e1fff70f85c349bfa988e049ef0acb663eedeb2348",
+      "proposal_count": 7,
+      "proposal_generation_seconds": 0.034835792997910175,
+      "search_seconds": 0.1408183329986059
+    },
+    {
+      "evaluation_block": "centro",
+      "validation_block": "colli",
+      "rows": 92,
+      "mae_m": {
+        "constant_mae_m": 5.828260869565217,
+        "area_rule_mae_m": 8.5810934386647,
+        "builda_mae_m": 9.011791751268488,
+        "affine_mae_m": 6.924173034145582,
+        "affine_threshold_mae_m": 6.886457708693981,
+        "training_median_mae_m": 8.160869565217391,
+        "nearest_median_mae_m": 9.570652173913043
+      },
+      "champion_sha256": "b15bcf49ec92f65ebd8c1d887cfa9a042ec799e103cafe29183503bd9d77b223",
+      "proposal_count": 7,
+      "proposal_generation_seconds": 0.036174398999719415,
+      "search_seconds": 0.13916585799961467
+    },
+    {
+      "evaluation_block": "colli",
+      "validation_block": "borgo-panigale",
+      "rows": 98,
+      "mae_m": {
+        "constant_mae_m": 6.173469387755102,
+        "area_rule_mae_m": 2.630247075559451,
+        "builda_mae_m": 3.9769738095507856,
+        "affine_mae_m": 6.092200999103097,
+        "affine_threshold_mae_m": 5.990445523917052,
+        "training_median_mae_m": 4.044897959183674,
+        "nearest_median_mae_m": 4.9714285714285715
+      },
+      "champion_sha256": "3bc9f9cd253f4fb69a29ea985ba6dbcc58c406f86633cee1d180b262f90d86c1",
+      "proposal_count": 7,
+      "proposal_generation_seconds": 0.032565748999331845,
+      "search_seconds": 0.11811089299953892
+    }
+  ]
+}

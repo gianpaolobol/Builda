@@ -171,3 +171,27 @@ Per un secondo comune, [ARPA Piemonte Edifici 3D](https://webgis.arpa.piemonte.i
 documenta quote di gronda da DBT comunale per Torino e metodi diversi nel resto
 del territorio regionale. Prima dell'acquisizione verificare licenza,
 anno e semantica dei layer disponibili.
+
+### Proposte con regressione robusta
+
+La variante opzionale usa la mediana e la regressione sui minimi scarti assoluti
+(LAD). Genera candidati con coefficienti interi e regole a soglia dai soli
+esempi di addestramento. Il motore li valida con il contratto dei programmi e
+li include nel budget di 256 proposte. La costruzione dei candidati richiede
+calcoli aggiuntivi misurati nel report, distinti dal tempo della ricerca.
+
+```sh
+python -m benchmarks.bologna_spatial /percorso/development --database lad.sqlite --lad-proposals
+```
+
+Sui sei blocchi già aperti il MAE ponderato è 6,380 m, contro 6,292 m della
+ricerca precedente. L'opzione resta sperimentale. La regola da area conserva
+un MAE di 5,622 m. Il [report](../benchmarks/results/bologna-development-lad-v1.json)
+contiene i conteggi di proposte e i tempi per blocco. Sono prove diagnostiche
+sui dati di sviluppo esistenti. La pipeline preserva il test finale storico.
+
+Il ledger dell'engine etichetta il canale delle proposte come misto e lascia
+il costo del provider sconosciuto. In questa prova il proponente è
+deterministico locale e il costo incrementale delle chiamate API è zero.
+Nessun provider è stato chiamato. Per confronti economici generali occorre
+registrare consumo del calcolo e costo totale della costruzione dei candidati.

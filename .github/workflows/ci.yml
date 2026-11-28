@@ -1,9 +1,7 @@
 name: Builda CI
 
 on:
-  pull_request:
-  push:
-    branches: [main, integration/builda-mvp]
+  workflow_dispatch:
 
 permissions:
   contents: read
